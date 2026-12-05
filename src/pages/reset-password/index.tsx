@@ -164,7 +164,7 @@ const ResetPassword = () => {
       );
 
       resetInputFields();
-      navigateTo(PAGES.LOGIN);
+      navigateTo(PAGES.AUTH);
     }
   }, [success, error, errorKind]);
 

@@ -1,4 +1,4 @@
-import { PAGES } from "../../constants/navigation";
+import { PAGES, TABS as NAV_TABS } from "../../constants/navigation";
 import { TABS } from "../../constants/screens";
 
 export const getNavigationDropdownOptions = ({
@@ -40,8 +40,13 @@ export const getNavigationDropdownOptions = ({
 const TAB_ICON_MAP = {
   [TABS.HOME]: "home",
   [TABS.CREATE]: "square-plus",
-  [TABS.LOGIN]: "user",
-  [TABS.REGISTER]: "user-plus",
+  [TABS.AUTH]: "user",
+};
+
+const AUTH_PATHS = new Set([NAV_TABS.AUTH, PAGES.LOGIN, PAGES.REGISTER]);
+
+export const resolveActiveNavTab = (pathname = "") => {
+  return AUTH_PATHS.has(pathname) ? NAV_TABS.AUTH : pathname;
 };
 
 export const getIconForTabs = (name = "") => {

@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 
-import { EditModalProps } from "./types";
+import type { RequestResetPasswordModalProps } from "./types";
 import Modal from "../../ui/modal";
 import InputText from "../../ui/input-text";
 import ErrorView from "../../components/ErrorView";
 import { t } from "../../services/i18n";
 
-const RequestResetPasswordModal: React.FC<EditModalProps> = ({
+const RequestResetPasswordModal: React.FC<RequestResetPasswordModalProps> = ({
   isVisible,
   setIsVisible,
   onSave,
@@ -27,9 +27,9 @@ const RequestResetPasswordModal: React.FC<EditModalProps> = ({
     onSave(email);
   };
 
-  const onChange = (email: string) => {
+  const onChange = (nextEmail: string) => {
     setValidationError("");
-    setEmail(email);
+    setEmail(nextEmail);
   };
 
   return (
@@ -48,7 +48,7 @@ const RequestResetPasswordModal: React.FC<EditModalProps> = ({
         onChange={onChange}
         error={validationError}
       />
-      <ErrorView error={error ?? undefined} mode="danger"></ErrorView>
+      <ErrorView error={error ?? undefined} mode="danger" />
     </Modal>
   );
 };

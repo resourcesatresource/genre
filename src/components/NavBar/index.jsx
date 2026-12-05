@@ -3,12 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 
 import Logout from "../Logout";
 import { PAGES, TABS } from "../../constants/navigation";
+import { TABS as SCREEN_TABS } from "../../constants/screens";
 import Dropdown from "../../ui/dropdown";
 import { useAuthContext } from "../../store";
 import {
   getIconForTabs,
   getNavigationDropdownOptions,
   getThemeToggleMeta,
+  resolveActiveNavTab,
   STRINGS,
   THEME_OPTIONS,
 } from "./helpers";
@@ -143,6 +145,7 @@ function NavBar() {
   const [activeTab, setActiveTab] = useState(pathname);
 
   const isSuperAdmin = email === configs.SUPER_ADMIN_EMAIL;
+  const resolvedActiveTab = resolveActiveNavTab(activeTab);
 
   useEffect(() => {
     if (pathname) {
@@ -154,25 +157,26 @@ function NavBar() {
     <>
       <nav className="container mt-2 mb-2">
         <div className="row align-items-center">
-          <NavTab title="Home" target={TABS.HOME} activeTab={activeTab} />
+          <NavTab
+            title={SCREEN_TABS.HOME}
+            target={TABS.HOME}
+            activeTab={resolvedActiveTab}
+          />
           {isAuthenticated ? (
             <>
               <NavTab
-                title="Add"
+                title={SCREEN_TABS.CREATE}
                 target={TABS.ADD_GENRE}
-                activeTab={activeTab}
+                activeTab={resolvedActiveTab}
               />
               <Logout />
             </>
           ) : (
-            <>
-              <NavTab title="Login" target={TABS.LOGIN} activeTab={activeTab} />
-              <NavTab
-                title="Register"
-                target={TABS.REGISTER}
-                activeTab={activeTab}
-              />
-            </>
+            <NavTab
+              title={SCREEN_TABS.AUTH}
+              target={TABS.AUTH}
+              activeTab={resolvedActiveTab}
+            />
           )}
           <ThemeMenu />
         </div>

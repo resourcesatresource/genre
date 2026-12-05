@@ -6,8 +6,7 @@ import { ToastContainer } from "react-toastify";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import CreateGenre from "./components/CreateGenre";
-import Register from "./components/Register";
-import Auth from "./components/Auth";
+import AuthPage, { AuthRouteAlias } from "./pages/auth";
 import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
 import ProtectedRoutes from "./navigation/protected-routes";
@@ -31,8 +30,15 @@ function App() {
         <NavBar />
         <Routes>
           <Route path={PAGES.HOME} element={<Home />} />
-          <Route path={PAGES.LOGIN} element={<Auth />} />
-          <Route path={PAGES.REGISTER} element={<Register />} />
+          <Route path={PAGES.AUTH} element={<AuthPage />} />
+          <Route
+            path={PAGES.LOGIN}
+            element={<AuthRouteAlias mode="login" />}
+          />
+          <Route
+            path={PAGES.REGISTER}
+            element={<AuthRouteAlias mode="signup" />}
+          />
           <Route path={PAGES.RESET_PASSWORD} element={<ResetPassword />} />
           <Route element={<ProtectedRoutes />}>
             <Route path={PAGES.ADD_GENRE} element={<CreateGenre />} />

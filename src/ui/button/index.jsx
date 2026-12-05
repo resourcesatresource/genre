@@ -19,7 +19,7 @@ const Button = ({
       className={`btn btn-${mode} ${props.size ? `btn-${props.size}`: ""}`}
       disabled={disabled}
     >
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center justify-content-center">
         {icon && <Icon name={icon} marginRight={children ? "sm" : "none"} />}
         {children}
         <Spinner active={isLoading} marginLeft={children ? "sm" : "none"} />

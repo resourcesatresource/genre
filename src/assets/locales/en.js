@@ -9,6 +9,44 @@ export default {
       },
     },
   },
+  auth: {
+    tabs: {
+      login: "Login",
+      signup: "Sign Up",
+    },
+    login: {
+      title: "Welcome back",
+      subtitle: "Sign in to manage your genres and profile.",
+      submit: "Login",
+      forgotPasswordPrompt: "Forgot password?",
+      forgotPasswordAction: "request here",
+      switchPrompt: "Don't have an account?",
+      switchAction: "Sign up",
+    },
+    signup: {
+      title: "Create your account",
+      subtitle: "Join to add, curate, and manage movie genres.",
+      submit: "Create Account",
+      switchPrompt: "Already have an account?",
+      switchAction: "Login",
+      toasts: {
+        successful_signup: {
+          label: "Account created successfully",
+        },
+      },
+    },
+    inputs: {
+      name: {
+        label: "Name",
+      },
+      email: {
+        label: "Email",
+      },
+      password: {
+        label: "Password",
+      },
+    },
+  },
   login: {
     toasts: {
       successful_reset_request: {

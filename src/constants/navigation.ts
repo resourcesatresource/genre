@@ -1,8 +1,7 @@
 export const TABS = {
   HOME: "/",
   ADD_GENRE: "/create",
-  REGISTER: "/register",
-  LOGIN: "/login",
+  AUTH: "/auth",
 };
 
 export const PAGES = {
@@ -11,6 +10,7 @@ export const PAGES = {
   USERS_LISTING: "/admin/users",
   PROFILE: "/me",
   CONNECTIONS: "/me/connections",
+  AUTH: "/auth",
   LOGIN: "/login",
   REGISTER: "/register",
   ADD_GENRE: "/create",

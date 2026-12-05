@@ -1,6 +1,5 @@
 export const TABS = {
   HOME: "Home",
   CREATE: "Add",
-  LOGIN: "Login",
-  REGISTER: "Register",
+  AUTH: "Login / Sign Up",
 };
