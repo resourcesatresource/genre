@@ -11,4 +11,18 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/api": {
+        target: "https://137.23.58.36",
+        changeOrigin: true,
+        secure: false,
+      },
+      "/health-check": {
+        target: "https://137.23.58.36",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 });

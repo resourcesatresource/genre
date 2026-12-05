@@ -7,7 +7,7 @@ export const STRINGS = {
   errors: {
     genreLengthRequirement: "Genre name must be between 3 to 20 characters.",
     serverIdle:
-      "Movies Genres uses free hosting service so the first call will take less than 1 minute, Please be patience.",
+      "The server is taking longer than expected to respond. Please wait a moment.",
   },
   editModal: {
     title: "Edit",

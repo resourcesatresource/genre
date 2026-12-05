@@ -7,15 +7,25 @@ export interface Connection {
   name: string;
   url: string;
   description?: string;
-  createdAt: string;
-  updatedAt: string;
+  iconName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CustomerUserRef {
+  _id: string;
+  profileImage: string | null;
 }
 
 export interface CustomerResponse {
-  userId: string;
+  _id?: string;
+  userId: CustomerUserRef | null;
   name: string;
-  isGold: string;
+  phone?: string;
+  isGold?: boolean;
   connections: Connection[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ConnectionFormData {

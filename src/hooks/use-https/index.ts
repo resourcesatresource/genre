@@ -1,8 +1,10 @@
 import axios from "axios";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import configs from "../../configs";
 import { useAuthContext } from "../../store";
 import { HttpsResponse } from "./typings";
+
+const SERVER_IDLE_THRESHOLD_MS = 10000;
 
 interface Options {
   lazy?: boolean;
@@ -16,6 +18,64 @@ const api = axios.create({
   baseURL: configs.API_BASE_URL,
 });
 
+const useRequestLifecycle = () => {
+  const [loading, setLoading] = useState(false);
+  const [serverIdle, setServerIdle] = useState(false);
+  const activeControllerRef = useRef<AbortController | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
+
+  const clearIdleTimer = useCallback(() => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  }, []);
+
+  const cancelActive = useCallback(() => {
+    activeControllerRef.current?.abort();
+    clearIdleTimer();
+  }, [clearIdleTimer]);
+
+  const startRequest = useCallback(() => {
+    cancelActive();
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+    const requestId = ++requestIdRef.current;
+
+    setLoading(true);
+    setServerIdle(false);
+
+    idleTimerRef.current = setTimeout(() => {
+      if (requestId === requestIdRef.current) {
+        setServerIdle(true);
+      }
+    }, SERVER_IDLE_THRESHOLD_MS);
+
+    return { controller, requestId };
+  }, [cancelActive]);
+
+  const isCurrent = useCallback(
+    (requestId: number) => requestId === requestIdRef.current,
+    []
+  );
+
+  const finishRequest = useCallback(
+    (requestId: number) => {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        setServerIdle(false);
+        clearIdleTimer();
+      }
+    },
+    [clearIdleTimer]
+  );
+
+  useEffect(() => cancelActive, [cancelActive]);
+
+  return { loading, serverIdle, startRequest, isCurrent, finishRequest };
+};
+
 /* GET, DELETE */
 export const useQuery = <T>(
   method: Method,
@@ -23,44 +83,45 @@ export const useQuery = <T>(
   options: Options = { lazy: false, sendAuthToken: true }
 ): HttpsResponse<T> => {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean | null>(null);
-  const [serverIdle, setServerIdle] = useState(false);
   const { authToken } = useAuthContext();
+  const { loading, serverIdle, startRequest, isCurrent, finishRequest } =
+    useRequestLifecycle();
 
-  const execute = useCallback(async (pathOnExecution: string) => {
-    setLoading(true);
+  const execute = useCallback(async (pathOnExecution?: string) => {
+    if (options.sendAuthToken && !authToken) {
+      return;
+    }
+
     setError("");
     setSuccess(null);
-    setServerIdle(false);
-
-    let serverIdleTimeout = setTimeout(() => {
-      setServerIdle(true);
-    }, 5000);
+    const { controller, requestId } = startRequest();
 
     try {
-      if (options.sendAuthToken && !authToken) {
-        return;
-      }
-
       const response = await api[method]<T>(pathOnExecution ?? path, {
         headers: {
           ...(options.sendAuthToken && { "x-auth-token": authToken }),
         },
+        signal: controller.signal,
       });
+
+      if (!isCurrent(requestId)) {
+        return;
+      }
 
       if (response?.status === 200) {
         setSuccess(true);
       }
       setData(response.data);
     } catch (error: any) {
+      if (axios.isCancel(error) || !isCurrent(requestId)) {
+        return;
+      }
       setSuccess(null);
       setError(error?.response?.data?.message ?? "Something went wrong");
     } finally {
-      setLoading(false);
-      setServerIdle(false);
-      clearTimeout(serverIdleTimeout);
+      finishRequest(requestId);
     }
   }, []);
 
@@ -80,38 +141,40 @@ const useHttps = <T>(
   options: Options = { lazy: false, sendAuthToken: true }
 ) => {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorKind, setErrorKind] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean | null>(null);
-  const [serverIdle, setServerIdle] = useState(false);
   const { authToken } = useAuthContext();
+  const { loading, serverIdle, startRequest, isCurrent, finishRequest } =
+    useRequestLifecycle();
 
   const execute = useCallback(
     async (pathOnExecution?: string, payloadOnExecution?: any) => {
-      setLoading(true);
+      if (options.sendAuthToken && !authToken) {
+        return;
+      }
+
       setSuccess(null);
       setError("");
       setErrorKind("");
-
-      let serverIdleTimeout = setTimeout(() => {
-        setServerIdle(true);
-      }, 5000);
+      const { controller, requestId } = startRequest();
 
       try {
-        if (options.sendAuthToken && !authToken) {
-          return;
-        }
-
         const response = await api[method]<T>(
           pathOnExecution || path,
           payloadOnExecution || options?.payload || {},
           {
             headers: {
-              "x-auth-token": authToken,
+              ...(options.sendAuthToken !== false &&
+                authToken && { "x-auth-token": authToken }),
             },
+            signal: controller.signal,
           }
         );
+
+        if (!isCurrent(requestId)) {
+          return;
+        }
 
         if (response?.status === 200) {
           setSuccess(true);
@@ -119,13 +182,14 @@ const useHttps = <T>(
 
         setData(response.data);
       } catch (error: any) {
+        if (axios.isCancel(error) || !isCurrent(requestId)) {
+          return;
+        }
         setSuccess(null);
         setError(error?.response?.data?.message ?? "Something went wrong!!");
         setErrorKind(error?.response?.data?.id ?? "");
       } finally {
-        setLoading(false);
-        setServerIdle(false);
-        clearTimeout(serverIdleTimeout);
+        finishRequest(requestId);
       }
     },
     []

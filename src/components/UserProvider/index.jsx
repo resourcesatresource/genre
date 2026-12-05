@@ -9,9 +9,14 @@ const UserProvider = ({ children }) => {
   const [_, setCookies, removeCookies] = useCookies(COOKIES_KEYS);
 
   const authenticateUser = (userData) => {
+    const normalizedUser = {
+      ...userData,
+      user: userData?.user ?? userData?.email,
+    };
+
     COOKIES_KEYS.forEach((key) => {
-      if (userData[key] != undefined || userData[key] != null) {
-        setCookies(key, userData[key], {
+      if (normalizedUser[key] != undefined || normalizedUser[key] != null) {
+        setCookies(key, normalizedUser[key], {
           path: "/",
         });
       }
@@ -19,7 +24,7 @@ const UserProvider = ({ children }) => {
   };
 
   const logout = () => {
-    COOKIES_KEYS.forEach((key) => removeCookies(key));
+    COOKIES_KEYS.forEach((key) => removeCookies(key, { path: "/" }));
   };
 
   return (

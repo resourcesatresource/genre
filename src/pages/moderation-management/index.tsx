@@ -49,10 +49,10 @@ const ModerationApproval = () => {
     action: ModerationActions
   ) => {
     execute(
-      POST_ADMIN_REQUEST_APPROVAL.replace(":id", requesterId).replace(
-        ":action",
-        action
-      )
+      POST_ADMIN_REQUEST_APPROVAL.replace(
+        ":id",
+        encodeURIComponent(requesterId)
+      ).replace(":action", action)
     );
   };
 

@@ -122,7 +122,7 @@ const Home = () => {
       <h1>{STRINGS.page.title}</h1>
       <p>{STRINGS.page.subTitle}</p>
 
-      <ErrorView error={serverIdle} mode="danger" marginBottom="md">
+      <ErrorView error={serverIdle} mode="default" marginBottom="md">
         <p className="d-flex align-items-center justify-content-center mb-2 text-center">
           {STRINGS.errors.serverIdle}
         </p>
@@ -145,8 +145,8 @@ const Home = () => {
       </Portal>
 
       {genres.length === 0 &&
-        Array.from({ length: 10 }).map(() => (
-          <div className="tw:space-x-4 tw:space-y-2 tw:my-2">
+        Array.from({ length: 10 }).map((_, index) => (
+          <div key={index} className="tw:space-x-4 tw:space-y-2 tw:my-2">
             <Skeleton className="tw:h-4 tw:w-full" />
             <Skeleton className="tw:h-4 tw:w-[200px]" />
           </div>
