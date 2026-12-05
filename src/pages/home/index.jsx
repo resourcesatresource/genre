@@ -171,7 +171,7 @@ const Home = () => {
               {genre?.authorId && (
                 <div className="d-flex">
                   <Icon name="user-edit" marginRight="sm"></Icon>
-                  <a href={CONNECT_URL + genre.authorId}>
+                  <a href={`${CONNECT_URL}u/${genre.authorId}`}>
                     <i>{genre?.authorName ?? "Visit Profile"}</i>
                   </a>
                 </div>
