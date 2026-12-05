@@ -22,7 +22,7 @@ const Card: React.FC<{
 
   return (
     <div
-      className={`container p-${theme.spacing[padding]} rounded-${theme.spacing[radius]} mt-${theme.spacing[marginTop]} mb-${theme.spacing[marginBottom]}`}
+      className={`container border border-secondary-subtle p-${theme.spacing[padding]} rounded-${theme.spacing[radius]} mt-${theme.spacing[marginTop]} mb-${theme.spacing[marginBottom]}`}
       style={{
         ...(!hideShadow && { boxShadow: theme.styles.shadow.md }),
       }}

@@ -14,7 +14,7 @@ const Dropdown = ({ title = "", options = [] }) => {
       >
         &#8942;
       </button>
-      <ul className="dropdown-menu dropdown-menu-light">
+      <ul className="dropdown-menu">
         {options.map((option, index) => {
           return (
             <li key={index}>

@@ -4,7 +4,9 @@ export type Mode =
   | "success"
   | "danger"
   | "warning"
-  | "info";
+  | "info"
+  | "light"
+  | "dark";
 
 export enum BootstrapModes {
   primary = "primary",
@@ -13,4 +15,6 @@ export enum BootstrapModes {
   danger = "danger",
   warning = "warning",
   info = "info",
+  light = "light",
+  dark = "dark",
 }

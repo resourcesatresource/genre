@@ -7,6 +7,7 @@ import { usePost } from "../hooks/use-https";
 import { POST_GENRES } from "../constants/api-endpoints";
 import { useToast } from "../hooks/use-toast";
 import Button from "../ui/button";
+import Card from "../ui/card";
 
 function CreateGenre() {
   const [name, setName] = useState("");
@@ -34,13 +35,7 @@ function CreateGenre() {
 
   return (
     <div className="mx-3">
-      <div
-        className="container p-5 rounded-4 mt-5 mb-5"
-        style={{
-          boxShadow:
-            "0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19)",
-        }}
-      >
+      <Card padding="xl" radius="lg" marginTop="xl" marginBottom="xl">
         <div className="text-center">
           <h1>Add movies genres to the list</h1>
         </div>
@@ -71,7 +66,7 @@ function CreateGenre() {
             </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

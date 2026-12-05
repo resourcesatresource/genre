@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import Logout from "../Logout";
@@ -8,10 +8,13 @@ import { useAuthContext } from "../../store";
 import {
   getIconForTabs,
   getNavigationDropdownOptions,
+  getThemeToggleMeta,
   STRINGS,
+  THEME_OPTIONS,
 } from "./helpers";
 import Icon from "../../ui/icon";
 import configs from "../../configs";
+import { useTheme } from "../../theme";
 
 const UserGreeting = ({ userId = "", isAdmin, isSuperAdmin }) => {
   return (
@@ -50,6 +53,90 @@ const NavTab = ({ title, target, activeTab }) => {
   );
 };
 
+const ThemeMenu = () => {
+  const { themeMode, resolvedTheme, setThemeMode } = useTheme();
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
+  const themeMeta = getThemeToggleMeta(themeMode, resolvedTheme);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleOutsideClick = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const handleSelectTheme = (mode) => {
+    setThemeMode(mode);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="col-auto d-flex align-items-center">
+      <div ref={menuRef} className="dropdown">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-label={themeMeta.ariaLabel}
+          title={themeMeta.title}
+        >
+          <Icon name={themeMeta.icon} />
+          <span className="d-none d-sm-inline ms-2">{themeMeta.label}</span>
+        </button>
+        <ul
+          role="menu"
+          data-bs-popper="static"
+          className={`dropdown-menu dropdown-menu-end${isOpen ? " show" : ""}`}
+        >
+          {THEME_OPTIONS.map((option) => {
+            const isSelected = themeMode === option.mode;
+            return (
+              <li key={option.mode} role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={isSelected}
+                  onClick={() => handleSelectTheme(option.mode)}
+                  className={`dropdown-item d-flex align-items-center justify-content-between fw-medium${
+                    isSelected ? " active" : ""
+                  }`}
+                >
+                  <span className="d-flex align-items-center">
+                    <Icon name={option.icon} marginRight="sm" />
+                    {option.label}
+                  </span>
+                  {isSelected && <Icon name="check" size={14} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
 function NavBar() {
   const { pathname } = useLocation();
   const { email, isAuthenticated, isAdmin, name } = useAuthContext();
@@ -66,7 +153,7 @@ function NavBar() {
   return (
     <>
       <nav className="container mt-2 mb-2">
-        <div className="row">
+        <div className="row align-items-center">
           <NavTab title="Home" target={TABS.HOME} activeTab={activeTab} />
           {isAuthenticated ? (
             <>
@@ -87,6 +174,7 @@ function NavBar() {
               />
             </>
           )}
+          <ThemeMenu />
         </div>
         <hr className="border border-secondary border opacity-25"></hr>
       </nav>

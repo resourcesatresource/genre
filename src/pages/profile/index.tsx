@@ -13,6 +13,7 @@ import { usePost } from "../../hooks/use-https";
 import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
 import PageWrapper from "../../ui/page-wrapper";
 import { useUser } from "../../services/user";
+import { useTheme } from "../../theme";
 
 const DataView: React.FC<DataViewProps> = ({ label, children }) => {
   return (
@@ -27,6 +28,7 @@ const Profile = () => {
   const { authToken: token } = useAuthContext();
   const navigate = useNavigate();
   const { authenticateUser } = useUser();
+  const { resolvedTheme } = useTheme();
 
   const [adminRequestError, setAdminRequestError] = useState("");
   const [adminRequestSuccess, setAdminRequestSuccess] = useState("");
@@ -77,7 +79,7 @@ const Profile = () => {
                 state: verifiedData?.user,
               })
             }
-            mode="dark"
+            mode={resolvedTheme === "dark" ? "light" : "dark"}
           >
             Edit Profile
           </Button>

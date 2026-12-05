@@ -57,3 +57,40 @@ export const STRINGS = {
     },
   },
 };
+
+export const THEME_OPTIONS = [
+  {
+    mode: "light",
+    icon: "sun",
+    label: "Light",
+  },
+  {
+    mode: "dark",
+    icon: "moon",
+    label: "Dark",
+  },
+  {
+    mode: "system",
+    icon: "circle-half-stroke",
+    label: "System",
+  },
+] as const;
+
+export const getThemeToggleMeta = (
+  themeMode: "light" | "dark" | "system" = "system",
+  resolvedTheme: "light" | "dark" = "light"
+) => {
+  const meta =
+    THEME_OPTIONS.find((option) => option.mode === themeMode) ??
+    THEME_OPTIONS[2];
+  const resolvedLabel =
+    themeMode === "system"
+      ? `${meta.label} (${resolvedTheme === "dark" ? "Dark" : "Light"})`
+      : meta.label;
+
+  return {
+    ...meta,
+    ariaLabel: `Theme: ${resolvedLabel}. Open theme options.`,
+    title: `Theme: ${resolvedLabel}`,
+  };
+};

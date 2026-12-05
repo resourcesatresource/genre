@@ -20,8 +20,11 @@ import UsersListing from "./pages/users";
 import ResetPassword from "./pages/reset-password";
 import Connections from "./pages/connections";
 import UpdateProfile from "./pages/update-profile";
+import { useTheme } from "./theme";
 
 function App() {
+  const { resolvedTheme } = useTheme();
+
   return (
     <>
       <BrowserRouter>
@@ -46,7 +49,7 @@ function App() {
         </Routes>
       </BrowserRouter>
       <Footer />
-      <ToastContainer />
+      <ToastContainer theme={resolvedTheme} />
     </>
   );
 }
