@@ -8,7 +8,7 @@ import { InputFields } from "./types";
 import { usePost } from "../../hooks/use-https";
 import {
   POST_AUTH_RESET_PASSWORD,
-  POST_AUTH_VERIFY_TOKEN,
+  POST_AUTH_VERIFY_RESET_TOKEN,
 } from "../../constants/api-endpoints";
 import { useToast } from "../../hooks/use-toast";
 import { t } from "../../services/i18n";
@@ -43,7 +43,7 @@ const ResetPassword = () => {
     execute: verifyToken,
     error: verifyTokenError,
     loading: verifyTokenLoading,
-  } = usePost(POST_AUTH_VERIFY_TOKEN, {
+  } = usePost(POST_AUTH_VERIFY_RESET_TOKEN, {
     lazy: true,
   });
 
@@ -133,7 +133,7 @@ const ResetPassword = () => {
     }
 
     setValidationToken(token);
-    verifyToken(POST_AUTH_VERIFY_TOKEN, { token });
+    verifyToken(POST_AUTH_VERIFY_RESET_TOKEN, { token });
   }, [token]);
 
   useEffect(() => {

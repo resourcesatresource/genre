@@ -2,6 +2,7 @@ export const GET_HEALTH_CHECK = "/health-check";
 
 export const POST_AUTH = "/api/auth";
 export const POST_AUTH_VERIFY_TOKEN = "/api/auth/verify-token";
+export const POST_AUTH_VERIFY_RESET_TOKEN = "/api/auth/verify-reset-token";
 export const POST_AUTH_REQUEST_RESET_PASSWORD =
   "/api/auth/request-reset-password";
 export const POST_AUTH_RESET_PASSWORD = "/api/auth/reset-password";

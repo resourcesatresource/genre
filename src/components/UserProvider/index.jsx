@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import configs from "../../configs";
 import {
@@ -135,6 +136,7 @@ const UserProvider = ({ children }) => {
           message === "Invalid credentials!");
 
       if (isRejectedToken) {
+        toast.error("Your session has expired or is no longer valid. Please sign in again.");
         logout();
       }
       // Keep existing state on transient network / server startup failures

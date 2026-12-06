@@ -130,10 +130,7 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username, connection
     execute(connection ? PATCH_CONNECTION_BY_ID.replace(":id", connection._id) : PATCH_CONNECTIONS, {
       name: trimmedData.name,
       url: trimmedData.url,
-      ...(iconName ? { iconName } : {}),
-      ...(trimmedData.description
-        ? { description: trimmedData.description }
-        : {}),
+      ...(connection ? { iconName, description: trimmedData.description } : { ...(iconName && { iconName }), ...(trimmedData.description && { description: trimmedData.description }) }),
     });
   };
 
