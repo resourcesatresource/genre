@@ -11,11 +11,12 @@ import { usePatch } from "../../hooks/use-https";
 import { PATCH_CONNECTIONS } from "../../constants/api-endpoints";
 import ErrorView from "../../components/ErrorView";
 import Button from "../../ui/button";
+import { getConnectProfileUrl, setClipboardText } from "../../helpers/utils";
 import {
-  getConnectProfileUrl,
-  isValidUrl,
-  setClipboardText,
-} from "../../helpers/utils";
+  CONNECTION_NAME_LIMIT,
+  validateConnectionName,
+  validateConnectionUrl,
+} from "../../helpers/validation";
 import Icon from "../../ui/icon";
 import { useAuthContext } from "../../store";
 import { STRINGS } from "./helpers";
@@ -47,95 +48,32 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
     }
   }, [error, success]);
 
-  const setError = (field: string, value: string) => {
-    setErrors((prev) => ({ ...prev, [field]: value }));
+  const getFieldError = (
+    field: ConnectionDataField,
+    data: ConnectionFormData = formData
+  ): string => {
+    if (field === ConnectionDataField.name) {
+      return validateConnectionName(
+        data.name,
+        STRINGS.create_modal.error.empty_name.label,
+        STRINGS.create_modal.error.invalid_name.label
+      );
+    }
+
+    if (field === ConnectionDataField.url) {
+      return validateConnectionUrl(
+        data.url,
+        STRINGS.create_modal.error.empty_url.label,
+        STRINGS.create_modal.error.invalid_url.label
+      );
+    }
+
+    return "";
   };
 
-  const validateFormData = (
-    fields: string[],
-    returnEarly: boolean = true,
-    shouldTrim: boolean = false
-  ) => {
-    let hasError = false;
-
-    if (shouldTrim) {
-      const updatedData = { ...formData };
-
-      for (const field of fields) {
-        const val = updatedData[field as ConnectionDataField]?.trim();
-        updatedData[field as ConnectionDataField] = val;
-      }
-
-      setFormData(updatedData);
-    }
-
-    if (fields.includes(ConnectionDataField.name)) {
-      if (!formData.name) {
-        hasError = true;
-        setError(
-          ConnectionDataField.name,
-          STRINGS.create_modal.error.empty_name.label
-        );
-
-        if (returnEarly) {
-          return hasError;
-        }
-      }
-
-      if (formData.name.length < 5) {
-        hasError = true;
-        setError(
-          ConnectionDataField.name,
-          STRINGS.create_modal.error.invalid_name.label
-        );
-
-        if (returnEarly) {
-          return hasError;
-        }
-      }
-    }
-
-    if (fields.includes(ConnectionDataField.url)) {
-      if (!formData.url) {
-        hasError = true;
-        setError(
-          ConnectionDataField.url,
-          STRINGS.create_modal.error.empty_url.label
-        );
-
-        if (returnEarly) {
-          return hasError;
-        }
-      }
-
-      if (!isValidUrl(formData.url)) {
-        hasError = true;
-        setError(
-          ConnectionDataField.url,
-          STRINGS.create_modal.error.invalid_url.label
-        );
-
-        if (returnEarly) {
-          return hasError;
-        }
-      }
-    }
-
-    if (fields.includes(ConnectionDataField.description)) {
-      if (!formData.description) {
-        hasError = true;
-        setError(
-          ConnectionDataField.description,
-          STRINGS.create_modal.error.empty_description.label
-        );
-
-        if (returnEarly) {
-          return hasError;
-        }
-      }
-    }
-
-    return hasError;
+  const validateSingleField = (field: ConnectionDataField) => {
+    const fieldError = getFieldError(field);
+    setErrors((prev) => ({ ...prev, [field]: fieldError }));
   };
 
   const openModal = () => {
@@ -165,41 +103,45 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
   };
 
   const handleFormSubmission = () => {
-    resetErrors();
+    const trimmedData: ConnectionFormData = {
+      name: formData.name.trim(),
+      url: formData.url.trim(),
+      description: formData.description.trim(),
+    };
 
-    if (
-      validateFormData(
-        [
-          ConnectionDataField.name,
-          ConnectionDataField.url,
-          ConnectionDataField.description,
-        ],
-        false,
-        true
-      )
-    ) {
+    setFormData(trimmedData);
+
+    const nextErrors: ConnectionFormData = {
+      name: getFieldError(ConnectionDataField.name, trimmedData),
+      url: getFieldError(ConnectionDataField.url, trimmedData),
+      description: "",
+    };
+
+    setErrors(nextErrors);
+
+    if (nextErrors.name || nextErrors.url) {
       return;
     }
 
     execute(PATCH_CONNECTIONS, {
-      name: formData.name,
-      url: formData.url,
-      description: formData.description,
+      name: trimmedData.name,
+      url: trimmedData.url,
+      ...(trimmedData.description
+        ? { description: trimmedData.description }
+        : {}),
     });
   };
 
-  const onChange = (field: string, value: string) => {
+  const onChange = (field: ConnectionDataField, value: string) => {
     setErrors((prev) => ({ ...prev, [field]: "" }));
-    setFormData((prev) => {
-      return {
-        ...prev,
-        [field]: value,
-      };
-    });
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
-  const onCopyURL = async (t: string) => {
-    await setClipboardText(t);
+  const onCopyURL = async (text: string) => {
+    await setClipboardText(text);
     setIsURLCopied(true);
   };
 
@@ -239,23 +181,28 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
         <InputText
           label={STRINGS.create_modal.input.name.label}
           value={formData.name}
+          maxLength={CONNECTION_NAME_LIMIT.max}
           error={errors.name}
-          onBlur={() => validateFormData([ConnectionDataField.name])}
-          onChange={(value) => onChange(ConnectionDataField.name, value)}
+          onBlur={() => validateSingleField(ConnectionDataField.name)}
+          onChange={(value: string) =>
+            onChange(ConnectionDataField.name, value)
+          }
         />
         <InputText
+          type="url"
           label={STRINGS.create_modal.input.url.label}
           value={formData.url}
           error={errors.url}
-          onBlur={() => validateFormData([ConnectionDataField.url])}
-          onChange={(value) => onChange(ConnectionDataField.url, value)}
+          onBlur={() => validateSingleField(ConnectionDataField.url)}
+          onChange={(value: string) => onChange(ConnectionDataField.url, value)}
         />
         <InputText
-          label={STRINGS.create_modal.input.description.label}
+          label={`${STRINGS.create_modal.input.description.label} (Optional)`}
           value={formData.description}
           error={errors.description}
-          onBlur={() => validateFormData([ConnectionDataField.description])}
-          onChange={(value) => onChange(ConnectionDataField.description, value)}
+          onChange={(value: string) =>
+            onChange(ConnectionDataField.description, value)
+          }
         />
         <ErrorView error={error} mode="danger"></ErrorView>
       </Modal>

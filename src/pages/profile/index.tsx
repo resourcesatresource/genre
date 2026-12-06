@@ -18,9 +18,9 @@ import AvatarUpload from "../../components/AvatarUpload";
 
 const DataView: React.FC<DataViewProps> = ({ label, children }) => {
   return (
-    <div className="d-flex flex-row justify-content-between align-items-center bg-light-subtle border rounded-2 p-2 mb-2">
-      {label && <span className="ps-2">{label}</span>}
-      <span className="pe-2">{children}</span>
+    <div className="d-flex flex-row flex-wrap gap-2 justify-content-between align-items-center bg-light-subtle border rounded-2 p-2 mb-2">
+      {label && <span className="ps-2 fw-medium">{label}</span>}
+      <span className="px-2 text-break">{children}</span>
     </div>
   );
 };

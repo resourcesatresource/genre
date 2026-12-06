@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { snakeCase } from "lodash";
 
 import Button from "../../ui/button";
 import InputText from "../../ui/input-text";
@@ -20,6 +19,10 @@ import ErrorView from "../../components/ErrorView";
 import { useAuthContext } from "../../store";
 import { useUser } from "../../services/user";
 import AvatarUpload from "../../components/AvatarUpload";
+import {
+  validateProfileName,
+  validateUsername,
+} from "../../helpers/validation";
 
 const UpdateProfile = () => {
   const { openToast } = useToast();
@@ -44,6 +47,7 @@ const UpdateProfile = () => {
   const {
     execute: patchProfile,
     error: patchProfileError,
+    errorKind: patchProfileErrorKind,
     success: patchProfileSuccess,
     loading: patchProfileLoading,
   } = usePatch(PATCH_USER, {
@@ -65,99 +69,55 @@ const UpdateProfile = () => {
   );
   const [isImageDirty, setIsImageDirty] = useState(false);
 
-  const setInputField = (field: string, value: string) => {
-    setInputFields((prev) => {
-      return {
-        ...prev,
-        [field]: value,
-      };
-    });
+  const onInputChange = (value: string, field: InputFields) => {
+    setErrors((prev) => ({
+      ...prev,
+      [field]: "",
+    }));
+    setInputFields((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
-  const onInputChange = (value: string, field: string) => {
-    setValidationError(field, "");
-    setInputFields((prev) => {
-      return {
-        ...prev,
-        [field]: value,
-      };
-    });
-  };
-
-  const setValidationError = (field: string, error?: string) => {
-    const errorMessage =
-      error ?? t(`edit_profile.inputs.${snakeCase(field)}.errors.empty.label`);
-
-    setErrors((prev) => {
-      return {
-        ...prev,
-        [field]: errorMessage,
-      };
-    });
-
-    return errorMessage;
-  };
-
-  const validateInputFields = (field: string) => {
+  const getFieldError = (field: InputFields): string => {
     if (field === InputFields.name) {
-      if (inputFields[field].trim().length == 0) {
-        errors.name = setValidationError(field);
-        return;
-      }
+      return validateProfileName(
+        inputFields.name,
+        t("edit_profile.inputs.name.errors.empty.label")
+      );
     }
 
-    if (field === InputFields.username) {
-      if (inputFields[field].trim().length == 0) {
-        errors.username = setValidationError(field);
-        return;
-      }
-    }
+    return validateUsername(
+      inputFields.username,
+      t("edit_profile.inputs.username.errors.empty.label"),
+      t("edit_profile.inputs.username.errors.invalid.label")
+    );
   };
 
-  const resetValidationErrors = () => {
-    for (const field of Object.keys(InputFields)) {
-      setValidationError(field, "");
-    }
-  };
-
-  const resetInputFields = () => {
-    for (const field of Object.keys(InputFields)) {
-      setInputField(field, "");
-    }
-  };
-
-  const isValidationError = () => {
-    return !!errors.name || !!errors.username;
-  };
-
-  const validateAllFields = () => {
-    const validationFields = Object.keys(InputFields);
-
-    let isValidationPassed = true;
-
-    for (const field of validationFields) {
-      validateInputFields(field);
-
-      if (!!errors[field as keyof typeof errors]) {
-        isValidationPassed = false;
-      }
-    }
-
-    return isValidationPassed;
+  const validateSingleField = (field: InputFields) => {
+    const fieldError = getFieldError(field);
+    setErrors((prev) => ({
+      ...prev,
+      [field]: fieldError,
+    }));
   };
 
   const onEditProfile = () => {
-    resetValidationErrors();
+    const nextErrors = {
+      name: getFieldError(InputFields.name),
+      username: getFieldError(InputFields.username),
+    };
 
-    validateAllFields();
+    setErrors(nextErrors);
 
-    if (isValidationError()) {
+    if (nextErrors.name || nextErrors.username) {
       return;
     }
 
     patchProfile(PATCH_USER, {
-      name: inputFields.name?.trim(),
-      username: inputFields.username?.trim(),
+      name: inputFields.name.trim(),
+      username: inputFields.username.trim(),
       ...(isImageDirty ? { profileImage: selectedImage } : {}),
     });
   };
@@ -182,6 +142,13 @@ const UpdateProfile = () => {
   }, [verifiedData, verifyTokenError, verifyTokenLoading]);
 
   useEffect(() => {
+    if (patchProfileError && patchProfileErrorKind === "usernameAlreadyTaken") {
+      setErrors((prev) => ({
+        ...prev,
+        username: patchProfileError,
+      }));
+    }
+
     if (!patchProfileError && patchProfileSuccess) {
       if (isImageDirty) {
         updateProfileImage(selectedImage);
@@ -190,10 +157,11 @@ const UpdateProfile = () => {
         t("edit_profile.toasts.successful_profile_update.label"),
         "success"
       );
-      resetInputFields();
+      setInputFields({ name: "", username: "" });
+      setErrors({ name: "", username: "" });
       navigateTo(PAGES.PROFILE);
     }
-  }, [patchProfileSuccess, patchProfileError]);
+  }, [patchProfileSuccess, patchProfileError, patchProfileErrorKind]);
 
   return (
     <PageWrapper isLoading={verifyTokenLoading}>
@@ -215,21 +183,26 @@ const UpdateProfile = () => {
           placeholder={t("edit_profile.inputs.name.placeholder")}
           value={inputFields.name}
           error={errors.name}
-          onChange={(v) => onInputChange(v, InputFields.name)}
-          onBlur={() => validateInputFields(InputFields.name)}
-        ></InputText>
+          onChange={(v: string) => onInputChange(v, InputFields.name)}
+          onBlur={() => validateSingleField(InputFields.name)}
+        />
 
         <InputText
           label={t("edit_profile.inputs.username.label")}
           placeholder={t("edit_profile.inputs.username.placeholder")}
           value={inputFields.username}
           error={errors.username}
-          onChange={(v) => onInputChange(v, InputFields.username)}
-          onBlur={() => validateInputFields(InputFields.username)}
-        ></InputText>
+          onChange={(v: string) => onInputChange(v, InputFields.username)}
+          onBlur={() => validateSingleField(InputFields.username)}
+        />
 
         <ErrorView
-          error={verifyTokenError || patchProfileError}
+          error={
+            verifyTokenError ||
+            (patchProfileErrorKind !== "usernameAlreadyTaken"
+              ? patchProfileError
+              : undefined)
+          }
           mode="danger"
           marginBottom="md"
         ></ErrorView>

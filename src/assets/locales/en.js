@@ -38,12 +38,33 @@ export default {
     inputs: {
       name: {
         label: "Name",
+        errors: {
+          empty: {
+            label: "Name cannot be empty",
+          },
+        },
       },
       email: {
         label: "Email",
+        errors: {
+          empty: {
+            label: "Email cannot be empty",
+          },
+          invalid: {
+            label: "Please enter a valid email address",
+          },
+        },
       },
       password: {
         label: "Password",
+        errors: {
+          empty: {
+            label: "Password cannot be empty",
+          },
+          minLength: {
+            label: "Password must be at least 8 characters",
+          },
+        },
       },
     },
   },
@@ -61,6 +82,9 @@ export default {
           errors: {
             empty: {
               label: "Email cannot be empty",
+            },
+            invalid: {
+              label: "Please enter a valid email address",
             },
           },
         },
@@ -87,6 +111,12 @@ export default {
         errors: {
           empty: {
             label: "New password field cannot be empty",
+          },
+          minLength: {
+            label: "New password must be at least 8 characters",
+          },
+          sameAsCurrent: {
+            label: "New password and current password cannot be the same",
           },
         },
       },
@@ -156,6 +186,9 @@ export default {
           empty: {
             label: "New password field cannot be empty",
           },
+          minLength: {
+            label: "New password must be at least 8 characters",
+          },
         },
       },
       confirmed_new_password: {
@@ -188,6 +221,10 @@ export default {
         errors: {
           empty: {
             label: "Username field cannot be empty!",
+          },
+          invalid: {
+            label:
+              "Username can only contain letters, numbers, dots, hyphens, and underscores (no spaces).",
           },
         },
       },

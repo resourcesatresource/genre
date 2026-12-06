@@ -27,9 +27,9 @@ const UserGreeting = ({
   isSuperAdmin,
 }) => {
   return (
-    <div className="container d-flex">
+    <div className="container d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
       {userId && (
-        <section className="container ps-0 d-flex align-items-center gap-2 text-primary-emphasis fw-medium">
+        <section className="d-flex align-items-center flex-wrap gap-2 text-primary-emphasis fw-medium min-w-0">
           <Link
             to={PAGES.PROFILE}
             className="d-inline-flex align-items-center text-decoration-none"
@@ -37,13 +37,15 @@ const UserGreeting = ({
           >
             <Avatar src={profileImage} name={userId} size="sm" />
           </Link>
-          <span>{STRINGS.userGreeting.title.replace("{{userId}}", userId)}</span>
+          <span className="text-break">
+            {STRINGS.userGreeting.title.replace("{{userId}}", userId)}
+          </span>
           {isAdmin ? (
-            <span className="ms-2 btn btn-info btn-sm text-white fw-bold">
+            <span className="badge text-bg-info text-white fw-bold">
               {STRINGS.userGreeting.role.admin}
             </span>
           ) : (
-            <span className="ms-2 btn btn-secondary btn-sm text-white fw-bold">
+            <span className="badge text-bg-secondary text-white fw-bold">
               {STRINGS.userGreeting.role.user}
             </span>
           )}
@@ -56,15 +58,20 @@ const UserGreeting = ({
   );
 };
 
-const NavTab = ({ title, target, activeTab }) => {
+const NavTab = ({ title, target, activeTab, className = "flex-fill" }) => {
+  const isActive = activeTab === target;
+
   return (
     <Link
       to={target}
-      className={`col mx-2 d-flex align-items-center justify-content-center text-center text-decoration-none btn ${
-        activeTab === target ? "btn-success" : ""
+      className={`${className} d-flex align-items-center justify-content-center gap-2 text-center text-decoration-none text-nowrap px-2 px-sm-3 btn ${
+        isActive
+          ? "btn-success"
+          : "btn-outline-secondary text-body border-secondary-subtle"
       }`}
     >
-      <Icon name={getIconForTabs(title)} /> &nbsp; {title}
+      <Icon name={getIconForTabs(title)} />
+      <span>{title}</span>
     </Link>
   );
 };
@@ -106,7 +113,7 @@ const ThemeMenu = () => {
   };
 
   return (
-    <div className="col-auto d-flex align-items-center">
+    <div className="flex-shrink-0 d-flex align-items-center">
       <div ref={menuRef} className="dropdown">
         <button
           type="button"
@@ -171,11 +178,12 @@ function NavBar() {
   return (
     <>
       <nav className="container mt-2 mb-2">
-        <div className="row align-items-center">
+        <div className="d-flex align-items-center gap-2 flex-wrap">
           <NavTab
             title={SCREEN_TABS.HOME}
             target={TABS.HOME}
             activeTab={resolvedActiveTab}
+            className="flex-sm-fill"
           />
           {isAuthenticated ? (
             <>

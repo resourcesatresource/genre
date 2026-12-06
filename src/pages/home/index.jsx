@@ -162,16 +162,16 @@ const Home = () => {
           }}
         >
           <li
-            className={`list-group-item flex-fill d-flex align-items-center justify-content-${
+            className={`list-group-item flex-fill min-w-0 d-flex align-items-center justify-content-${
               isAuthenticated ? "start" : "center"
             }`}
           >
-            <div className={isAuthenticated ? "" : "text-center"}>
+            <div className={`min-w-0 text-break ${isAuthenticated ? "" : "text-center"}`}>
               <strong>{genre.name}</strong>
               {genre?.authorId && (
-                <div className="d-flex">
+                <div className="d-flex align-items-center justify-content-center justify-content-md-start flex-wrap">
                   <Icon name="user-edit" marginRight="sm"></Icon>
-                  <a href={getConnectProfileUrl(genre.authorId)}>
+                  <a href={getConnectProfileUrl(genre.authorId)} className="text-break">
                     <i>{genre?.authorName ?? "Visit Profile"}</i>
                   </a>
                 </div>

@@ -16,6 +16,10 @@ import { PAGES } from "../../constants/navigation";
 import { useNavigation } from "../../hooks/use-navigation";
 import Card from "../../ui/card";
 import ErrorView from "../../components/ErrorView";
+import {
+  validateConfirmPassword,
+  validateNewPassword,
+} from "../../helpers/validation";
 
 const ResetPassword = () => {
   const { openToast } = useToast();
@@ -49,110 +53,62 @@ const ResetPassword = () => {
       lazy: true,
     }
   );
-  const setInputField = (field: string, value: string) => {
-    setInputFields((prev) => {
-      return {
-        ...prev,
-        [field]: value,
-      };
-    });
+
+  const onInputChange = (value: string, field: InputFields) => {
+    setErrors((prev) => ({
+      ...prev,
+      [field]: "",
+    }));
+    setInputFields((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
-  const onInputChange = (value: string, field: string) => {
-    setValidationError(field, "");
-    setInputFields((prev) => {
-      return {
-        ...prev,
-        [field]: value,
-      };
-    });
-  };
+  const getFieldError = (field: InputFields): string => {
+    const emptyMessage = t(
+      `reset_password.inputs.${snakeCase(field)}.errors.empty.label`
+    );
 
-  const setValidationError = (field: string, error?: string) => {
-    const errorMessage =
-      error ??
-      t(`change_password.inputs.${snakeCase(field)}.errors.empty.label`);
-
-    setErrors((prev) => {
-      return {
-        ...prev,
-        [field]: errorMessage,
-      };
-    });
-
-    return errorMessage;
-  };
-
-  const validateInputFields = (field: string) => {
     if (field === InputFields.newPassword) {
-      if (inputFields[field].length == 0) {
-        errors.newPassword = setValidationError(field);
-        return;
-      }
+      return validateNewPassword(
+        inputFields.newPassword,
+        emptyMessage,
+        t("reset_password.inputs.new_password.errors.minLength.label")
+      );
     }
 
-    if (field === InputFields.confirmedNewPassword) {
-      if (inputFields[field].length == 0) {
-        errors.confirmedNewPassword = setValidationError(field);
-        return;
-      }
-
-      if (inputFields.newPassword !== inputFields.confirmedNewPassword) {
-        errors.confirmedNewPassword = setValidationError(
-          field,
-          t(
-            "change_password.inputs.confirmed_new_password.errors.notSame.label"
-          )
-        );
-        return;
-      }
-    }
+    return validateConfirmPassword(
+      inputFields.newPassword,
+      inputFields.confirmedNewPassword,
+      emptyMessage,
+      t("reset_password.inputs.confirmed_new_password.errors.notSame.label")
+    );
   };
 
-  const resetValidationErrors = () => {
-    for (const field of Object.keys(InputFields)) {
-      setValidationError(field, "");
-    }
-  };
-
-  const resetInputFields = () => {
-    for (const field of Object.keys(InputFields)) {
-      setInputField(field, "");
-    }
-  };
-
-  const isValidationError = () => {
-    return !!errors.newPassword || !!errors.confirmedNewPassword;
-  };
-
-  const validateAllFields = () => {
-    const validationFields = Object.keys(InputFields);
-
-    let isValidationPassed = true;
-
-    for (const field of validationFields) {
-      validateInputFields(field);
-
-      if (!!errors[field as keyof typeof errors]) {
-        isValidationPassed = false;
-      }
-    }
-
-    return isValidationPassed;
+  const validateSingleField = (field: InputFields) => {
+    const fieldError = getFieldError(field);
+    setErrors((prev) => ({
+      ...prev,
+      [field]: fieldError,
+    }));
   };
 
   const onResetPassword = () => {
-    resetValidationErrors();
+    const nextErrors = {
+      newPassword: getFieldError(InputFields.newPassword),
+      confirmedNewPassword: getFieldError(InputFields.confirmedNewPassword),
+    };
 
-    validateAllFields();
+    setErrors(nextErrors);
 
-    if (isValidationError()) {
+    if (nextErrors.newPassword || nextErrors.confirmedNewPassword) {
       return;
     }
 
     execute(POST_AUTH_RESET_PASSWORD, {
       validationToken,
-      newPassword: inputFields.newPassword,
+      newPassword: inputFields.newPassword.trim(),
     });
   };
 
@@ -163,7 +119,8 @@ const ResetPassword = () => {
         "success"
       );
 
-      resetInputFields();
+      setInputFields({ newPassword: "", confirmedNewPassword: "" });
+      setErrors({ newPassword: "", confirmedNewPassword: "" });
       navigateTo(PAGES.AUTH);
     }
   }, [success, error, errorKind]);
@@ -183,7 +140,8 @@ const ResetPassword = () => {
     if (verifyTokenError) {
       openToast(t("reset_password.toasts.invalid_credentials.label"), "error");
 
-      resetInputFields();
+      setInputFields({ newPassword: "", confirmedNewPassword: "" });
+      setErrors({ newPassword: "", confirmedNewPassword: "" });
       navigateTo(PAGES.HOME);
     }
   }, [verifyTokenError]);
@@ -193,20 +151,28 @@ const ResetPassword = () => {
       <ErrorView error={error ?? undefined} mode="danger"></ErrorView>
       <Card padding="lg">
         <InputText
+          type="password"
+          showPasswordToggle
+          autoComplete="new-password"
           label={t("reset_password.inputs.new_password.label")}
           value={inputFields.newPassword}
           error={errors.newPassword}
-          onChange={(v) => onInputChange(v, InputFields.newPassword)}
-          onBlur={() => validateInputFields(InputFields.newPassword)}
-        ></InputText>
+          onChange={(v: string) => onInputChange(v, InputFields.newPassword)}
+          onBlur={() => validateSingleField(InputFields.newPassword)}
+        />
 
         <InputText
+          type="password"
+          showPasswordToggle
+          autoComplete="new-password"
           label={t("reset_password.inputs.confirmed_new_password.label")}
           value={inputFields.confirmedNewPassword}
           error={errors.confirmedNewPassword}
-          onChange={(v) => onInputChange(v, InputFields.confirmedNewPassword)}
-          onBlur={() => validateInputFields(InputFields.confirmedNewPassword)}
-        ></InputText>
+          onChange={(v: string) =>
+            onInputChange(v, InputFields.confirmedNewPassword)
+          }
+          onBlur={() => validateSingleField(InputFields.confirmedNewPassword)}
+        />
 
         <Button
           icon="key"
