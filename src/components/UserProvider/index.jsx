@@ -3,10 +3,10 @@ import axios from "axios";
 import { useCookies } from "react-cookie";
 
 import configs from "../../configs";
+import { AUTH_COOKIE_KEYS, getAuthCookieOptions } from "../../constants/auth";
 import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
 import { UserContext } from "../../services/user";
 
-const COOKIES_KEYS = ["token", "user", "isAdmin", "_id", "name", "username"];
 const PROFILE_IMAGE_STORAGE_KEY = "genre-profile-image";
 
 const readCachedProfileImage = (userId) => {
@@ -37,7 +37,7 @@ const writeCachedProfileImage = (userId, profileImage) => {
 };
 
 const UserProvider = ({ children }) => {
-  const [cookies, setCookies, removeCookies] = useCookies(COOKIES_KEYS);
+  const [cookies, setCookies, removeCookies] = useCookies(AUTH_COOKIE_KEYS);
   const [profileImage, setProfileImage] = useState(() =>
     readCachedProfileImage(cookies._id)
   );
@@ -62,11 +62,11 @@ const UserProvider = ({ children }) => {
         user: userData?.user ?? userData?.email,
       };
 
-      COOKIES_KEYS.forEach((key) => {
+      const cookieOptions = getAuthCookieOptions();
+
+      AUTH_COOKIE_KEYS.forEach((key) => {
         if (normalizedUser[key] !== undefined && normalizedUser[key] !== null) {
-          setCookies(key, normalizedUser[key], {
-            path: "/",
-          });
+          setCookies(key, normalizedUser[key], cookieOptions);
         }
       });
 
@@ -81,7 +81,8 @@ const UserProvider = ({ children }) => {
   );
 
   const logout = useCallback(() => {
-    COOKIES_KEYS.forEach((key) => removeCookies(key, { path: "/" }));
+    const cookieOptions = getAuthCookieOptions(false);
+    AUTH_COOKIE_KEYS.forEach((key) => removeCookies(key, cookieOptions));
     setProfileImage(null);
     writeCachedProfileImage(null, null);
   }, [removeCookies]);
@@ -100,7 +101,7 @@ const UserProvider = ({ children }) => {
       );
       const verifiedUser = response?.data?.user;
       if (verifiedUser) {
-        authenticateUser(verifiedUser);
+        authenticateUser({ ...verifiedUser, token });
       }
     } catch {
       // Keep existing state if background verification fails
