@@ -121,6 +121,7 @@ const Home = () => {
 
       <h1>{STRINGS.page.title}</h1>
       <p>{STRINGS.page.subTitle}</p>
+      {isAuthenticated && <p>Only the author can edit a genre. Authors and admins can delete it.</p>}
 
       <ErrorView error={serverIdle} mode="default" marginBottom="md">
         <p className="d-flex align-items-center justify-content-center mb-2 text-center">

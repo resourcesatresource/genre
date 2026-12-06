@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 
 import configs from "../../configs";
@@ -47,9 +47,12 @@ const UserProvider = ({ children }) => {
     readCachedProfileImage(auth?._id)
   );
   const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const [verifiedAccess, setVerifiedAccess] = useState(null);
+  const requestVersion = useRef(0);
 
   const token = auth?.token;
   const userId = auth?._id;
+  const verifiedRole = verifiedAccess && token && verifiedAccess.token === token ? verifiedAccess.role : null;
 
   const updateProfileImage = useCallback(
     (nextImage, targetUserId = userId) => {
@@ -93,6 +96,8 @@ const UserProvider = ({ children }) => {
   );
 
   const logout = useCallback(() => {
+    requestVersion.current++;
+    setVerifiedAccess(null);
     clearStoredAuth();
     setAuth(null);
     setProfileImage(null);
@@ -105,6 +110,8 @@ const UserProvider = ({ children }) => {
       return;
     }
 
+    const version = ++requestVersion.current;
+    setVerifiedAccess(null);
     setIsProfileLoading(true);
     try {
       const response = await axios.post(
@@ -112,10 +119,13 @@ const UserProvider = ({ children }) => {
         { token }
       );
       const verifiedUser = response?.data?.user;
-      if (verifiedUser) {
+      if (version !== requestVersion.current) return;
+      if (verifiedUser && ["user", "admin", "superUser"].includes(verifiedUser.role)) {
+        setVerifiedAccess({ token, role: verifiedUser.role });
         authenticateUser({ ...verifiedUser, token });
       }
     } catch (error) {
+      if (version !== requestVersion.current) return;
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
       const isRejectedToken =
@@ -129,7 +139,7 @@ const UserProvider = ({ children }) => {
       }
       // Keep existing state on transient network / server startup failures
     } finally {
-      setIsProfileLoading(false);
+      if (version === requestVersion.current) setIsProfileLoading(false);
     }
   }, [token, authenticateUser, logout]);
 
@@ -161,9 +171,18 @@ const UserProvider = ({ children }) => {
     refreshProfile();
   }, [token, userId, refreshProfile]);
 
+  useEffect(() => {
+    if (!token) { setVerifiedAccess(null); return; }
+    const refresh = () => refreshProfile();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("role-access-denied", refresh);
+    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("role-access-denied", refresh); };
+  }, [token, refreshProfile]);
+
   const contextValue = useMemo(
     () => ({
       auth,
+      verifiedRole,
       authenticateUser,
       logout,
       profileImage,
@@ -173,6 +192,7 @@ const UserProvider = ({ children }) => {
     }),
     [
       auth,
+      verifiedRole,
       authenticateUser,
       logout,
       profileImage,

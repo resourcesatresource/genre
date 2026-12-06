@@ -119,7 +119,8 @@ export const useQuery = <T>(
         return;
       }
       setSuccess(null);
-      setError(error?.response?.data?.message ?? "Something went wrong");
+      if (error?.response?.status === 403) window.dispatchEvent(new Event("role-access-denied"));
+      setError(error?.response?.status === 403 ? "Access denied. Your permissions may have changed; checking your access." : error?.response?.data?.message ?? "Something went wrong");
     } finally {
       finishRequest(requestId);
     }
@@ -186,7 +187,8 @@ const useHttps = <T>(
           return;
         }
         setSuccess(null);
-        setError(error?.response?.data?.message ?? "Something went wrong!!");
+        if (error?.response?.status === 403) window.dispatchEvent(new Event("role-access-denied"));
+        setError(error?.response?.status === 403 ? "Access denied. Your permissions may have changed; checking your access." : error?.response?.data?.message ?? "Something went wrong!!");
         setErrorKind(error?.response?.data?.id ?? "");
       } finally {
         finishRequest(requestId);
