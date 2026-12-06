@@ -4,7 +4,7 @@ export const ROLES = {
 };
 
 export const GENRE_CHARACTER_LIMIT = {
-  max: 20,
+  max: 50,
   min: 3,
 };
 

@@ -5,7 +5,8 @@ export const STRINGS = {
     deletionSuccessMessage: "{{deletedItem}} Deleted",
   },
   errors: {
-    genreLengthRequirement: "Genre name must be between 3 to 20 characters.",
+    genreEmpty: "Genre name cannot be empty.",
+    genreLengthRequirement: "Genre name must be between 3 to 50 characters.",
     serverIdle:
       "The server is taking longer than expected to respond. Please wait a moment.",
   },
