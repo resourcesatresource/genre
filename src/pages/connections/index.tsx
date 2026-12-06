@@ -15,7 +15,7 @@ import EmptyView from "../../ui/empty";
 import { STRINGS } from "./helpers";
 
 const Connections = () => {
-  const { id } = useAuthContext();
+  const { id, username: authUsername } = useAuthContext();
 
   const {
     data: customers,
@@ -43,9 +43,16 @@ const Connections = () => {
     }
   }, [deletionError, deletionSuccess]);
 
+  const profileUsername = customers?.[0]?.userId
+    ? customers[0].userId.username ?? ""
+    : authUsername;
+
   return (
     <PageWrapper isLoading={loading}>
-      <CreateModal onSuccess={getConnections}></CreateModal>
+      <CreateModal
+        onSuccess={getConnections}
+        username={profileUsername}
+      ></CreateModal>
 
       {(customers?.[0]?.connections ?? []).map((connection) => {
         return (

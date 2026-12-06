@@ -1,5 +1,6 @@
 export interface EditModalProps {
   onSuccess: Function;
+  username?: string;
 }
 
 export interface Connection {
@@ -15,6 +16,7 @@ export interface Connection {
 export interface CustomerUserRef {
   _id: string;
   profileImage: string | null;
+  username?: string;
 }
 
 export interface CustomerResponse {

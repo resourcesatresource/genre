@@ -11,6 +11,7 @@ export const useAuthContext = () => {
     email: userContext.user,
     authToken: userContext.token,
     id: userContext._id,
+    username: userContext.username,
     isAdmin: userContext.isAdmin === "true",
     isAuthenticated: !!userContext.token,
   };

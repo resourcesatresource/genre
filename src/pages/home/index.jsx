@@ -12,7 +12,7 @@ import { ErrorField, STRINGS } from "./helpers";
 import EditModal from "./edit-modal";
 import Portal from "../../ui/styled-component/portal";
 import Icon from "../../ui/icon";
-import { CONNECT_URL } from "../../constants";
+import { getConnectProfileUrl } from "../../helpers/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const Home = () => {
@@ -171,7 +171,7 @@ const Home = () => {
               {genre?.authorId && (
                 <div className="d-flex">
                   <Icon name="user-edit" marginRight="sm"></Icon>
-                  <a href={`${CONNECT_URL}u/${genre.authorId}`}>
+                  <a href={getConnectProfileUrl(genre.authorId)}>
                     <i>{genre?.authorName ?? "Visit Profile"}</i>
                   </a>
                 </div>

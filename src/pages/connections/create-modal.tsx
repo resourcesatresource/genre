@@ -11,14 +11,17 @@ import { usePatch } from "../../hooks/use-https";
 import { PATCH_CONNECTIONS } from "../../constants/api-endpoints";
 import ErrorView from "../../components/ErrorView";
 import Button from "../../ui/button";
-import { isValidUrl, setClipboardText } from "../../helpers/utils";
+import {
+  getConnectProfileUrl,
+  isValidUrl,
+  setClipboardText,
+} from "../../helpers/utils";
 import Icon from "../../ui/icon";
 import { useAuthContext } from "../../store";
 import { STRINGS } from "./helpers";
-import { CONNECT_URL } from "../../constants";
 
-const CreateModal: React.FC<EditModalProps> = ({ onSuccess }) => {
-  const { id } = useAuthContext();
+const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
+  const { id, username: authUsername } = useAuthContext();
   const [formData, setFormData] = useState<ConnectionFormData>({
     name: "",
     url: "",
@@ -200,7 +203,11 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess }) => {
     setIsURLCopied(true);
   };
 
-  const URL = CONNECT_URL + id;
+  const URL = getConnectProfileUrl(id, username ?? authUsername);
+
+  useEffect(() => {
+    setIsURLCopied(false);
+  }, [URL]);
 
   return (
     <>
@@ -208,14 +215,18 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess }) => {
         <Button onClick={() => openModal()}>
           {STRINGS.create_modal.action.create.button.label}
         </Button>
-        <a href={URL} className="text-break">
-          {URL}
-        </a>
-        <Icon
-          name={isURLCopied ? "clipboard-check" : "clipboard"}
-          size={24}
-          onClick={() => onCopyURL(URL)}
-        />
+        {URL && (
+          <>
+            <a href={URL} className="text-break">
+              {URL}
+            </a>
+            <Icon
+              name={isURLCopied ? "clipboard-check" : "clipboard"}
+              size={24}
+              onClick={() => onCopyURL(URL)}
+            />
+          </>
+        )}
       </div>
       <Modal
         title={STRINGS.create_modal.title}
