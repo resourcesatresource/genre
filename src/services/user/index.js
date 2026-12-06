@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
 
 export const UserContext = createContext({
+  /** @type {import("../../constants/auth").StoredAuth | null} */
+  auth: null,
   authenticateUser: (user) => user,
   logout: () => {},
   /** @type {string | null} */

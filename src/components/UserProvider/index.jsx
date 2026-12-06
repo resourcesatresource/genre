@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { useCookies } from "react-cookie";
 
 import configs from "../../configs";
+import {
+  AUTH_STORAGE_KEY,
+  clearStoredAuth,
+  normalizeStoredAuth,
+  readStoredAuth,
+  writeStoredAuth,
+} from "../../constants/auth";
 import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
 import { UserContext } from "../../services/user";
 
-const COOKIES_KEYS = ["token", "user", "isAdmin", "_id", "name", "username"];
 const PROFILE_IMAGE_STORAGE_KEY = "genre-profile-image";
 
 const readCachedProfileImage = (userId) => {
@@ -37,14 +42,14 @@ const writeCachedProfileImage = (userId, profileImage) => {
 };
 
 const UserProvider = ({ children }) => {
-  const [cookies, setCookies, removeCookies] = useCookies(COOKIES_KEYS);
+  const [auth, setAuth] = useState(() => readStoredAuth());
   const [profileImage, setProfileImage] = useState(() =>
-    readCachedProfileImage(cookies._id)
+    readCachedProfileImage(auth?._id)
   );
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
-  const token = cookies.token;
-  const userId = cookies._id;
+  const token = auth?.token;
+  const userId = auth?._id;
 
   const updateProfileImage = useCallback(
     (nextImage, targetUserId = userId) => {
@@ -57,17 +62,24 @@ const UserProvider = ({ children }) => {
 
   const authenticateUser = useCallback(
     (userData) => {
-      const normalizedUser = {
-        ...userData,
-        user: userData?.user ?? userData?.email,
-      };
+      setAuth((prev) => {
+        const nextAuth = normalizeStoredAuth(userData, prev);
+        writeStoredAuth(nextAuth);
 
-      COOKIES_KEYS.forEach((key) => {
-        if (normalizedUser[key] !== undefined && normalizedUser[key] !== null) {
-          setCookies(key, normalizedUser[key], {
-            path: "/",
-          });
+        if (
+          prev &&
+          nextAuth &&
+          prev.token === nextAuth.token &&
+          prev.user === nextAuth.user &&
+          prev.isAdmin === nextAuth.isAdmin &&
+          prev._id === nextAuth._id &&
+          prev.name === nextAuth.name &&
+          prev.username === nextAuth.username
+        ) {
+          return prev;
         }
+
+        return nextAuth;
       });
 
       if (Object.prototype.hasOwnProperty.call(userData ?? {}, "profileImage")) {
@@ -77,14 +89,15 @@ const UserProvider = ({ children }) => {
         );
       }
     },
-    [setCookies, updateProfileImage, userId]
+    [updateProfileImage, userId]
   );
 
   const logout = useCallback(() => {
-    COOKIES_KEYS.forEach((key) => removeCookies(key, { path: "/" }));
+    clearStoredAuth();
+    setAuth(null);
     setProfileImage(null);
     writeCachedProfileImage(null, null);
-  }, [removeCookies]);
+  }, []);
 
   const refreshProfile = useCallback(async () => {
     if (!token) {
@@ -100,14 +113,40 @@ const UserProvider = ({ children }) => {
       );
       const verifiedUser = response?.data?.user;
       if (verifiedUser) {
-        authenticateUser(verifiedUser);
+        authenticateUser({ ...verifiedUser, token });
       }
-    } catch {
-      // Keep existing state if background verification fails
+    } catch (error) {
+      const status = error?.response?.status;
+      const message = error?.response?.data?.message;
+      const isRejectedToken =
+        status === 401 ||
+        status === 403 ||
+        ((status === 400 || status === 502) &&
+          message === "Invalid credentials!");
+
+      if (isRejectedToken) {
+        logout();
+      }
+      // Keep existing state on transient network / server startup failures
     } finally {
       setIsProfileLoading(false);
     }
-  }, [token, authenticateUser]);
+  }, [token, authenticateUser, logout]);
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key === AUTH_STORAGE_KEY) {
+        const nextAuth = readStoredAuth();
+        setAuth(nextAuth);
+        if (!nextAuth?.token) {
+          setProfileImage(null);
+        }
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -124,6 +163,7 @@ const UserProvider = ({ children }) => {
 
   const contextValue = useMemo(
     () => ({
+      auth,
       authenticateUser,
       logout,
       profileImage,
@@ -132,6 +172,7 @@ const UserProvider = ({ children }) => {
       updateProfileImage,
     }),
     [
+      auth,
       authenticateUser,
       logout,
       profileImage,

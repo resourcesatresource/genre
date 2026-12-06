@@ -1,18 +1,18 @@
-import { useCookies } from "react-cookie";
+import { useUser } from "../services/user";
 
 /*
-    This will fetch the data from the cookies
+    This will fetch the data from UserContext (backed by localStorage)
 */
 export const useAuthContext = () => {
-  const [userContext, _] = useCookies();
+  const { auth } = useUser();
 
   return {
-    name: userContext.name,
-    email: userContext.user,
-    authToken: userContext.token,
-    id: userContext._id,
-    username: userContext.username,
-    isAdmin: userContext.isAdmin === "true",
-    isAuthenticated: !!userContext.token,
+    name: auth?.name,
+    email: auth?.user,
+    authToken: auth?.token,
+    id: auth?._id ?? "",
+    username: auth?.username,
+    isAdmin: Boolean(auth?.isAdmin),
+    isAuthenticated: Boolean(auth?.token),
   };
 };

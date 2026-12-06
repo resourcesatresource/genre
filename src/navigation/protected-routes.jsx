@@ -1,13 +1,11 @@
 import { Outlet, Navigate, useLocation } from "react-router-dom";
-import { useCookies } from "react-cookie";
 
 import { PAGES } from "../constants/navigation";
+import { useAuthContext } from "../store";
 
 const ProtectedRoutes = () => {
-  const [userContext] = useCookies();
+  const { isAuthenticated } = useAuthContext();
   const location = useLocation();
-
-  const isAuthenticated = !!userContext.token;
 
   return isAuthenticated ? (
     <Outlet />
