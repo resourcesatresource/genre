@@ -15,15 +15,29 @@ import {
   THEME_OPTIONS,
 } from "./helpers";
 import Icon from "../../ui/icon";
+import Avatar from "../../ui/avatar";
 import configs from "../../configs";
 import { useTheme } from "../../theme";
+import { useUser } from "../../services/user";
 
-const UserGreeting = ({ userId = "", isAdmin, isSuperAdmin }) => {
+const UserGreeting = ({
+  userId = "",
+  profileImage = null,
+  isAdmin,
+  isSuperAdmin,
+}) => {
   return (
     <div className="container d-flex">
       {userId && (
-        <section className="container ps-0 text-primary-emphasis fw-medium">
-          {STRINGS.userGreeting.title.replace("{{userId}}", userId)}
+        <section className="container ps-0 d-flex align-items-center gap-2 text-primary-emphasis fw-medium">
+          <Link
+            to={PAGES.PROFILE}
+            className="d-inline-flex align-items-center text-decoration-none"
+            aria-label="Go to profile"
+          >
+            <Avatar src={profileImage} name={userId} size="sm" />
+          </Link>
+          <span>{STRINGS.userGreeting.title.replace("{{userId}}", userId)}</span>
           {isAdmin ? (
             <span className="ms-2 btn btn-info btn-sm text-white fw-bold">
               {STRINGS.userGreeting.role.admin}
@@ -142,6 +156,7 @@ const ThemeMenu = () => {
 function NavBar() {
   const { pathname } = useLocation();
   const { email, isAuthenticated, isAdmin, name } = useAuthContext();
+  const { profileImage } = useUser();
   const [activeTab, setActiveTab] = useState(pathname);
 
   const isSuperAdmin = email === configs.SUPER_ADMIN_EMAIL;
@@ -186,6 +201,7 @@ function NavBar() {
       {isAuthenticated && activeTab === PAGES.HOME && (
         <UserGreeting
           userId={name ?? email}
+          profileImage={profileImage}
           isAdmin={isAdmin}
           isSuperAdmin={isSuperAdmin}
         />

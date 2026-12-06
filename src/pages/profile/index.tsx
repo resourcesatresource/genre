@@ -14,6 +14,7 @@ import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
 import PageWrapper from "../../ui/page-wrapper";
 import { useUser } from "../../services/user";
 import { useTheme } from "../../theme";
+import AvatarUpload from "../../components/AvatarUpload";
 
 const DataView: React.FC<DataViewProps> = ({ label, children }) => {
   return (
@@ -27,7 +28,7 @@ const DataView: React.FC<DataViewProps> = ({ label, children }) => {
 const Profile = () => {
   const { authToken: token } = useAuthContext();
   const navigate = useNavigate();
-  const { authenticateUser } = useUser();
+  const { authenticateUser, profileImage, updateProfileImage } = useUser();
   const { resolvedTheme } = useTheme();
 
   const [adminRequestError, setAdminRequestError] = useState("");
@@ -83,6 +84,14 @@ const Profile = () => {
           >
             Edit Profile
           </Button>
+        </div>
+        <div className="d-flex flex-column align-items-center bg-light-subtle border rounded-2 p-3 mb-2">
+          <AvatarUpload
+            src={profileImage}
+            name={verifiedData?.user.name || verifiedData?.user.email || ""}
+            autoUpload
+            onUploadSuccess={(nextImage) => updateProfileImage(nextImage)}
+          />
         </div>
         {profileData.map((attribute, index) => {
           return (

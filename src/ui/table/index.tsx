@@ -1,19 +1,19 @@
-import React from "react";
+import { ReactNode } from "react";
 
 import { TableProps } from "./types";
 import EmptyView from "../empty";
 
-const Table: React.FC<TableProps> = ({
+function Table<T extends ReactNode = ReactNode>({
   data,
   listingLabel = "",
   emptyStateTitle = "No data",
   onValueClick,
-}) => {
+}: TableProps<T>) {
   return (
     <>
       {data.values.length ? (
         <div className="table-responsive">
-          <table className="table">
+          <table className="table align-middle">
             <thead>
               <tr>
                 {!!listingLabel && <th scope="col">#</th>}
@@ -49,6 +49,6 @@ const Table: React.FC<TableProps> = ({
       )}
     </>
   );
-};
+}
 
 export default Table;

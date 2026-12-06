@@ -126,6 +126,20 @@ export default {
       title: "Oops, no user!",
     },
   },
+  profile: {
+    avatar: {
+      change_button: "Change profile photo",
+      remove_button: "Remove photo",
+      upload_hint: "Click avatar to upload a new photo",
+      toasts: {
+        successful_update: "Profile photo updated.",
+        successful_remove: "Profile photo removed.",
+      },
+      errors: {
+        upload_failed: "Failed to process profile photo.",
+      },
+    },
+  },
   reset_password: {
     toasts: {
       successful_password_change: {

@@ -1,11 +1,13 @@
-export interface TableData {
+import { ReactNode } from "react";
+
+export interface TableData<T extends ReactNode = ReactNode> {
   labels: string[];
-  values: string[][];
+  values: T[][];
 }
 
-export interface TableProps {
-  data: TableData;
+export interface TableProps<T extends ReactNode = ReactNode> {
+  data: TableData<T>;
   listingLabel?: string;
   emptyStateTitle?: string;
-  onValueClick?: (id: number, value: string[]) => void;
+  onValueClick?: (id: number, value: T[]) => void;
 }
