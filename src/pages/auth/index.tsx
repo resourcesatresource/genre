@@ -78,13 +78,13 @@ const AuthPage: React.FC = () => {
   const isLoginMode = activeMode === "login";
 
   return (
-    <div className="container my-4">
+    <div className="container my-3 my-sm-4">
       <div className="row justify-content-center">
-        <div className="col-12 col-md-8 col-lg-6">
+        <div className="col-12 col-sm-10 col-md-8 col-lg-6">
           <div className={isPasswordResetModalOpen ? "d-none" : undefined}>
-            <Card padding="xl" radius="lg" marginTop="md" marginBottom="xl">
+            <Card padding="xl" radius="lg" marginTop="none" marginBottom="lg">
               <div
-                className="btn-group w-100 mb-4"
+                className="btn-group w-100 mb-3 mb-sm-4"
                 role="tablist"
                 aria-label="Authentication mode"
               >
@@ -92,29 +92,29 @@ const AuthPage: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={isLoginMode}
-                  className={`btn flex-fill w-50 d-flex align-items-center justify-content-center ${
+                  className={`btn flex-fill w-50 d-flex align-items-center justify-content-center gap-2 text-nowrap px-2 px-sm-3 ${
                     isLoginMode
                       ? "btn-primary"
                       : "btn-outline-secondary text-body border-secondary-subtle"
                   }`}
                   onClick={() => setMode("login")}
                 >
-                  <Icon name="user" marginRight="sm" />
-                  {t("auth.tabs.login")}
+                  <Icon name="user" />
+                  <span>{t("auth.tabs.login")}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={!isLoginMode}
-                  className={`btn flex-fill w-50 d-flex align-items-center justify-content-center ${
+                  className={`btn flex-fill w-50 d-flex align-items-center justify-content-center gap-2 text-nowrap px-2 px-sm-3 ${
                     !isLoginMode
                       ? "btn-primary"
                       : "btn-outline-secondary text-body border-secondary-subtle"
                   }`}
                   onClick={() => setMode("signup")}
                 >
-                  <Icon name="user-plus" marginRight="sm" />
-                  {t("auth.tabs.signup")}
+                  <Icon name="user-plus" />
+                  <span>{t("auth.tabs.signup")}</span>
                 </button>
               </div>
 

@@ -57,9 +57,11 @@ const Connections = () => {
       {(customers?.[0]?.connections ?? []).map((connection) => {
         return (
           <Card key={connection._id} padding="md">
-            <p>{connection.name}</p>
-            <p>{connection.url}</p>
-            {connection?.description && <p>{connection.description}</p>}
+            <p className="fw-medium mb-1 text-break">{connection.name}</p>
+            <p className="text-break mb-1">{connection.url}</p>
+            {connection?.description && (
+              <p className="text-break">{connection.description}</p>
+            )}
             <Button
               mode="danger"
               size="sm"

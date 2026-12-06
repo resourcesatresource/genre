@@ -20,12 +20,14 @@ const Logout = () => {
   };
 
   return (
-    <div
+    <button
+      type="button"
       onClick={handleLogout}
-      className="col mx-2 d-flex align-items-center justify-content-center btn btn-danger"
+      className="flex-fill d-flex align-items-center justify-content-center gap-2 text-nowrap px-2 px-sm-3 btn btn-danger"
     >
-      <Icon name="right-from-bracket" /> &nbsp; Logout
-    </div>
+      <Icon name="right-from-bracket" />
+      <span>Logout</span>
+    </button>
   );
 };
 

@@ -3,6 +3,18 @@ import React, { ReactNode } from "react";
 import { useTheme } from "../../theme";
 import { SpacingNames } from "../../theme/typings";
 
+const getResponsivePaddingClass = (padding: SpacingNames, fallback: number) => {
+  if (padding === "xl") {
+    return "p-3 p-sm-4 p-md-5";
+  }
+
+  if (padding === "lg") {
+    return "p-3 p-sm-4";
+  }
+
+  return `p-${fallback}`;
+};
+
 const Card: React.FC<{
   radius?: SpacingNames
   padding?: SpacingNames
@@ -19,10 +31,14 @@ const Card: React.FC<{
   ...props
 }) => {
   const theme = useTheme();
+  const paddingClass = getResponsivePaddingClass(
+    padding,
+    theme.spacing[padding]
+  );
 
   return (
     <div
-      className={`container border border-secondary-subtle p-${theme.spacing[padding]} rounded-${theme.spacing[radius]} mt-${theme.spacing[marginTop]} mb-${theme.spacing[marginBottom]}`}
+      className={`container border border-secondary-subtle ${paddingClass} rounded-${theme.spacing[radius]} mt-${theme.spacing[marginTop]} mb-${theme.spacing[marginBottom]}`}
       style={{
         ...(!hideShadow && { boxShadow: theme.styles.shadow.md }),
       }}
