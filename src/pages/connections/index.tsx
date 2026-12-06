@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import PageWrapper from "../../ui/page-wrapper";
 import { useDelete, useGet } from "../../hooks/use-https";
@@ -9,13 +9,15 @@ import {
 import { useAuthContext } from "../../store";
 import CreateModal from "./create-modal";
 import Card from "../../ui/card";
-import { CustomerResponse } from "./typings";
+import { CustomerResponse, Connection } from "./typings";
 import Button from "../../ui/button";
 import EmptyView from "../../ui/empty";
 import { STRINGS } from "./helpers";
+import { getConnectionIcon } from "./icons";
 
 const Connections = () => {
   const { id, username: authUsername } = useAuthContext();
+  const [editing, setEditing] = useState<Connection | null>(null);
 
   const {
     data: customers,
@@ -54,14 +56,17 @@ const Connections = () => {
         username={profileUsername}
       ></CreateModal>
 
+      {editing && <CreateModal key={editing._id} connection={editing} onClose={() => setEditing(null)} onSuccess={getConnections} />}
+
       {(customers?.[0]?.connections ?? []).map((connection) => {
         return (
           <Card key={connection._id} padding="md">
-            <p className="fw-medium mb-1 text-break">{connection.name}</p>
+            <p className="fw-medium mb-1 text-break"><i aria-hidden="true" className={`${getConnectionIcon(connection.iconName, connection.url)} me-2`} />{connection.name}</p>
             <p className="text-break mb-1">{connection.url}</p>
             {connection?.description && (
               <p className="text-break">{connection.description}</p>
             )}
+            <Button mode="secondary" size="sm" icon="edit" onClick={() => setEditing(connection)}>Edit</Button>{" "}
             <Button
               mode="danger"
               size="sm"

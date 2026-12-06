@@ -15,6 +15,7 @@ import PageWrapper from "../../ui/page-wrapper";
 import { useUser } from "../../services/user";
 import { useTheme } from "../../theme";
 import AvatarUpload from "../../components/AvatarUpload";
+import BioEditor from "./bio-editor";
 
 const DataView: React.FC<DataViewProps> = ({ label, children }) => {
   return (
@@ -116,6 +117,8 @@ const Profile = () => {
           ></Icon>
         )}
       </DataView>
+
+      {verifiedData?.user._id && <BioEditor userId={verifiedData.user._id} />}
 
       <DataView label="Role and access">
         <div>

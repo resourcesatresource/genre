@@ -1,6 +1,8 @@
 export interface EditModalProps {
   onSuccess: Function;
   username?: string;
+  connection?: Connection;
+  onClose?: () => void;
 }
 
 export interface Connection {

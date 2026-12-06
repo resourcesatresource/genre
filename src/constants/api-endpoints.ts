@@ -23,6 +23,7 @@ export const POST_GENRES = "/api/genres";
 export const DELETE_GENRE = "/api/genres/:id";
 export const PUT_GENRE = "/api/genres/:id";
 
+export const PATCH_CUSTOMER_PROFILE = "/api/customers/me";
 export const GET_CONNECTIONS = "/api/customers/:id";
 export const PATCH_CONNECTIONS = "/api/customers/connections";
 export const PATCH_CONNECTION_BY_ID = "/api/customers/connections/:id";
