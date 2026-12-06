@@ -45,11 +45,13 @@ function App() {
             <Route path={PAGES.PROFILE} element={<Profile />} />
             <Route path={PAGES.CONNECTIONS} element={<Connections />} />
             <Route path={PAGES.CHANGE_PASSWORD} element={<ChangePassword />} />
+            <Route element={<ProtectedRoutes superUserOnly />}>
             <Route
               path={PAGES.ModerationManagement}
               element={<ModerationManagement />}
             />
             <Route path={PAGES.USERS_LISTING} element={<UsersListing />} />
+            </Route>
             <Route path={PAGES.EDIT_PROFILE} element={<UpdateProfile />} />
           </Route>
         </Routes>

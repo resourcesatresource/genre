@@ -26,7 +26,7 @@ const DataView: React.FC<DataViewProps> = ({ label, children }) => {
 };
 
 const Profile = () => {
-  const { authToken: token } = useAuthContext();
+  const { authToken: token, role } = useAuthContext();
   const navigate = useNavigate();
   const { authenticateUser, profileImage, updateProfileImage } = useUser();
   const { resolvedTheme } = useTheme();
@@ -117,18 +117,12 @@ const Profile = () => {
         )}
       </DataView>
 
-      <DataView label="Admin">
-        {verifiedData?.user.isAdmin ? (
-          <div className="d-flex">
-            You are an admin.&nbsp;
-            <Icon name="check-circle" />
-          </div>
-        ) : (
-          <AdminRequest
-            onError={setAdminRequestError}
-            onSuccess={setAdminRequestSuccess}
-          />
-        )}
+      <DataView label="Role and access">
+        <div>
+          <strong>{role === "superUser" ? "Super user" : role === "admin" ? "Admin" : role === "user" ? "User" : "Access not verified"}</strong>
+          <p>You can manage your profile and connections, create genres, and edit your own genres. {role === "admin" || role === "superUser" ? "You can delete any genre." : "You can delete your own genres."} {role === "superUser" ? "You can manage users and administrator requests." : "User and administrator management is available to the super user."}</p>
+          {role === "user" && <AdminRequest onError={setAdminRequestError} onSuccess={setAdminRequestSuccess} />}
+        </div>
       </DataView>
 
       <DataView label="Change password">

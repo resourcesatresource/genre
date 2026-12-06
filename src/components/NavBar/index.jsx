@@ -16,7 +16,6 @@ import {
 } from "./helpers";
 import Icon from "../../ui/icon";
 import Avatar from "../../ui/avatar";
-import configs from "../../configs";
 import { useTheme } from "../../theme";
 import { useUser } from "../../services/user";
 
@@ -25,6 +24,7 @@ const UserGreeting = ({
   profileImage = null,
   isAdmin,
   isSuperAdmin,
+  role,
 }) => {
   return (
     <div className="container d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
@@ -42,11 +42,11 @@ const UserGreeting = ({
           </span>
           {isAdmin ? (
             <span className="badge text-bg-info text-white fw-bold">
-              {STRINGS.userGreeting.role.admin}
+              {isSuperAdmin ? "Super user" : STRINGS.userGreeting.role.admin}
             </span>
           ) : (
             <span className="badge text-bg-secondary text-white fw-bold">
-              {STRINGS.userGreeting.role.user}
+              {role === "user" ? STRINGS.userGreeting.role.user : "Access not verified"}
             </span>
           )}
         </section>
@@ -162,11 +162,10 @@ const ThemeMenu = () => {
 
 function NavBar() {
   const { pathname } = useLocation();
-  const { email, isAuthenticated, isAdmin, name } = useAuthContext();
+  const { email, isAuthenticated, isAdmin, isSuperAdmin, role, name } = useAuthContext();
   const { profileImage } = useUser();
   const [activeTab, setActiveTab] = useState(pathname);
 
-  const isSuperAdmin = email === configs.SUPER_ADMIN_EMAIL;
   const resolvedActiveTab = resolveActiveNavTab(activeTab);
 
   useEffect(() => {
@@ -212,6 +211,7 @@ function NavBar() {
           profileImage={profileImage}
           isAdmin={isAdmin}
           isSuperAdmin={isSuperAdmin}
+          role={role}
         />
       )}
     </>
