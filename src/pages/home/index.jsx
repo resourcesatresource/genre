@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { isArray } from "lodash";
 
 import { useGet, useDelete } from "../../hooks/use-https";
@@ -10,6 +10,7 @@ import { useToast } from "../../hooks/use-toast";
 import Button from "../../ui/button";
 import { ErrorField, STRINGS } from "./helpers";
 import EditModal from "./edit-modal";
+import GenreDetailsSheet from "./genre-details-sheet";
 import Portal from "../../ui/styled-component/portal";
 import Icon from "../../ui/icon";
 import { getConnectProfileUrl } from "../../helpers/utils";
@@ -20,6 +21,8 @@ const Home = () => {
   const { openToast } = useToast();
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [genres, setGenres] = useState([]);
+  const [selectedGenre, setSelectedGenre] = useState(null);
+  const closeGenreDetails = useCallback(() => setSelectedGenre(null), []);
   const [editData, setEditData] = useState({
     id: "",
     name: "",
@@ -112,6 +115,9 @@ const Home = () => {
 
   return (
     <div className="container mt-2 mb-5">
+      {selectedGenre && (
+        <GenreDetailsSheet genre={selectedGenre} onClose={closeGenreDetails} />
+      )}
       <EditModal
         data={editData}
         isVisible={isEditModalVisible}
@@ -168,7 +174,7 @@ const Home = () => {
             }`}
           >
             <div className={`min-w-0 text-break ${isAuthenticated ? "" : "text-center"}`}>
-              <strong>{genre.name}</strong>
+              <button type="button" className="btn btn-link p-0 fw-bold text-start" onClick={() => setSelectedGenre(genre)} aria-label={`View details for ${genre.name}`}>{genre.name}</button>
               {genre?.authorId && (
                 <div className="d-flex align-items-center justify-content-center justify-content-md-start flex-wrap">
                   <Icon name="user-edit" marginRight="sm"></Icon>

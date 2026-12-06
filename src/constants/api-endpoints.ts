@@ -18,6 +18,7 @@ export const GET_ADMIN_STATUS = "/api/users/admin/:id";
 export const POST_ADMIN_REQUEST_APPROVAL = "/api/users/admin/:id/:action";
 
 export const GET_GENRES = "/api/genres";
+export const GET_GENRE = "/api/genres/:id";
 export const POST_GENRES = "/api/genres";
 export const DELETE_GENRE = "/api/genres/:id";
 export const PUT_GENRE = "/api/genres/:id";
