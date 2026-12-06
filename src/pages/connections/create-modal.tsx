@@ -8,7 +8,7 @@ import {
 import Modal from "../../ui/modal";
 import InputText from "../../ui/input-text";
 import { usePatch } from "../../hooks/use-https";
-import { PATCH_CONNECTIONS } from "../../constants/api-endpoints";
+import { PATCH_CONNECTIONS, PATCH_CONNECTION_BY_ID } from "../../constants/api-endpoints";
 import ErrorView from "../../components/ErrorView";
 import Button from "../../ui/button";
 import { getConnectProfileUrl, setClipboardText } from "../../helpers/utils";
@@ -20,20 +20,22 @@ import {
 import Icon from "../../ui/icon";
 import { useAuthContext } from "../../store";
 import { STRINGS } from "./helpers";
+import { ICON_OPTIONS } from "./icons";
 
-const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
+const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username, connection, onClose }) => {
   const { id, username: authUsername } = useAuthContext();
   const [formData, setFormData] = useState<ConnectionFormData>({
-    name: "",
-    url: "",
-    description: "",
+    name: connection?.name || "",
+    url: connection?.url || "",
+    description: connection?.description || "",
   });
   const [errors, setErrors] = useState<ConnectionFormData>({
     name: "",
     url: "",
     description: "",
   });
-  const [isVisible, setIsVisible] = useState(false);
+  const [iconName, setIconName] = useState(connection?.iconName || "");
+  const [isVisible, setIsVisible] = useState(Boolean(connection));
   const [isURLCopied, setIsURLCopied] = useState(false);
 
   const { error, execute, success, loading } = usePatch(PATCH_CONNECTIONS, {
@@ -78,12 +80,14 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
 
   const openModal = () => {
     resetFormData();
+    setIconName("");
     resetErrors();
     setIsVisible(true);
   };
 
   const closeModal = () => {
     setIsVisible(false);
+    onClose?.();
   };
 
   const resetErrors = () => {
@@ -123,9 +127,10 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
       return;
     }
 
-    execute(PATCH_CONNECTIONS, {
+    execute(connection ? PATCH_CONNECTION_BY_ID.replace(":id", connection._id) : PATCH_CONNECTIONS, {
       name: trimmedData.name,
       url: trimmedData.url,
+      ...(iconName ? { iconName } : {}),
       ...(trimmedData.description
         ? { description: trimmedData.description }
         : {}),
@@ -153,7 +158,7 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
 
   return (
     <>
-      <div className="d-flex justify-content-start align-items-center gap-3">
+      {!connection && <div className="d-flex justify-content-start align-items-center gap-3">
         <Button onClick={() => openModal()}>
           {STRINGS.create_modal.action.create.button.label}
         </Button>
@@ -169,14 +174,14 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
             />
           </>
         )}
-      </div>
+      </div>}
       <Modal
-        title={STRINGS.create_modal.title}
+        title={connection ? "Edit connection" : STRINGS.create_modal.title}
         onSave={handleFormSubmission}
         showFooter
         isLoading={loading}
         isVisible={isVisible}
-        setIsVisible={setIsVisible as () => {}}
+        setIsVisible={(visible: boolean) => visible ? setIsVisible(true) : closeModal()}
       >
         <InputText
           label={STRINGS.create_modal.input.name.label}
@@ -204,6 +209,14 @@ const CreateModal: React.FC<EditModalProps> = ({ onSuccess, username }) => {
             onChange(ConnectionDataField.description, value)
           }
         />
+        <div className="mb-3">
+          <label htmlFor="connection-icon" className="form-label">Icon</label>
+          <select id="connection-icon" className="form-select" value={iconName} onChange={(event) => setIconName(event.target.value)}>
+            <option value="">Automatic</option>
+            {iconName && !ICON_OPTIONS.some((option) => option.name === iconName) && <option value={iconName}>Current icon ({iconName})</option>}
+            {ICON_OPTIONS.map((option) => <option key={option.name} value={option.name}>{option.label}</option>)}
+          </select>
+        </div>
         <ErrorView error={error} mode="danger"></ErrorView>
       </Modal>
     </>
