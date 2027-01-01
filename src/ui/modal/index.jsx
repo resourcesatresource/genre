@@ -57,7 +57,9 @@ const Modal = ({
     }
 
     const scrollTarget = () => {
-      target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
     };
 
     requestAnimationFrame(scrollTarget);
