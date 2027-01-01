@@ -120,6 +120,7 @@ const UserProvider = ({ children }) => {
     }
 
     const version = ++requestVersion.current;
+    setFailed(false);
     setVerifiedAccess(null);
     setIsProfileLoading(true);
     try {
@@ -128,7 +129,11 @@ const UserProvider = ({ children }) => {
         { token },
       );
       const verifiedUser = response?.data?.user;
-      if (version !== requestVersion.current) return;
+      if (
+        version !== requestVersion.current ||
+        readStoredAuth()?.token !== token
+      )
+        return;
       setCheck({
         token,
         email: verifiedUser?.email,
@@ -142,7 +147,11 @@ const UserProvider = ({ children }) => {
         authenticateUser({ ...verifiedUser, token });
       }
     } catch (error) {
-      if (version !== requestVersion.current) return;
+      if (
+        version !== requestVersion.current ||
+        readStoredAuth()?.token !== token
+      )
+        return;
       setFailed(true);
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
@@ -229,8 +238,9 @@ const UserProvider = ({ children }) => {
     ],
   );
 
+  let verificationGate = null;
   if (token && check?.token !== token)
-    return (
+    verificationGate = (
       <main className="email-check">
         {failed ? (
           <>
@@ -250,8 +260,8 @@ const UserProvider = ({ children }) => {
         )}
       </main>
     );
-  if (token && check?.pending)
-    return (
+  else if (token && check?.pending)
+    verificationGate = (
       <main className="email-check">
         <h1>Verify your email</h1>
         <p>
@@ -259,16 +269,20 @@ const UserProvider = ({ children }) => {
           enter your current password.
         </p>
         <EmailFlow
+          key={token}
           purpose="account"
           current={check.email}
           token={token}
           cancel={logout}
           done={(token, user) => authenticateUser({ ...user, token })}
         />
+        <a href="/recover">Recover an account</a>
       </main>
     );
   return (
-    <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>
+    <UserContext.Provider value={{ ...contextValue, verificationGate }}>
+      {children}
+    </UserContext.Provider>
   );
 };
 

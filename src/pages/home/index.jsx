@@ -5,6 +5,8 @@ import { useGet, useDelete } from "../../hooks/use-https";
 import Loader from "../../ui/loader";
 import { DELETE_GENRE, GET_GENRES } from "../../constants/api-endpoints";
 import ErrorView from "../../components/ErrorView";
+import { Link } from "react-router-dom";
+import { useUser } from "../../services/user";
 import { useAuthContext } from "../../store";
 import { useToast } from "../../hooks/use-toast";
 import Button from "../../ui/button";
@@ -17,7 +19,9 @@ import { getConnectProfileUrl } from "../../helpers/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const Home = () => {
-  const { id, isAdmin, isAuthenticated } = useAuthContext();
+  const { id, isAdmin, isAuthenticated: signedIn } = useAuthContext();
+  const { verificationGate } = useUser();
+  const isAuthenticated = signedIn && !verificationGate;
   const { openToast } = useToast();
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [genres, setGenres] = useState([]);
@@ -126,6 +130,7 @@ const Home = () => {
       />
 
       <h1>{STRINGS.page.title}</h1>
+      {verificationGate && <Link to="/me">Verify your email to access your account</Link>}
       <p>{STRINGS.page.subTitle}</p>
       {isAuthenticated && <p>Only the author can edit a genre. Authors and admins can delete it.</p>}
 
