@@ -7,6 +7,9 @@ export default {
       change: {
         label: "Change",
       },
+      cancel: {
+        label: "Cancel",
+      },
     },
   },
   auth: {
@@ -168,6 +171,12 @@ export default {
       errors: {
         upload_failed: "Failed to process profile photo.",
       },
+    },
+    security: {
+      change_email: "Change email",
+      change_password: "Change password",
+      current_email: "Current email:",
+      email_updated_toast: "Email address updated.",
     },
   },
   reset_password: {

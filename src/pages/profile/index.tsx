@@ -11,11 +11,14 @@ import { PAGES } from "../../constants/navigation";
 import { t } from "../../services/i18n";
 import { usePost } from "../../hooks/use-https";
 import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
-import {EmailFlow} from "../../EmailFlow";
+import { EmailFlow } from "../../EmailFlow";
 import PageWrapper from "../../ui/page-wrapper";
+import Modal from "../../ui/modal";
 import { useUser } from "../../services/user";
 import { useTheme } from "../../theme";
+import { useToast } from "../../hooks/use-toast";
 import AvatarUpload from "../../components/AvatarUpload";
+import ChangePasswordForm from "../change-password/change-password-form";
 import BioEditor from "./bio-editor";
 
 const DataView: React.FC<DataViewProps> = ({ label, children }) => {
@@ -28,13 +31,18 @@ const DataView: React.FC<DataViewProps> = ({ label, children }) => {
 };
 
 const Profile = () => {
-  const { authToken: token, role } = useAuthContext();
+  const { authToken: token, email: authEmail, role } = useAuthContext();
   const navigate = useNavigate();
   const { authenticateUser, profileImage, updateProfileImage } = useUser();
   const { resolvedTheme } = useTheme();
+  const { openToast } = useToast();
 
   const [adminRequestError, setAdminRequestError] = useState("");
   const [adminRequestSuccess, setAdminRequestSuccess] = useState("");
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isEmailBusy, setIsEmailBusy] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isPasswordBusy, setIsPasswordBusy] = useState(false);
 
   const {
     data: verifiedData,
@@ -56,6 +64,8 @@ const Profile = () => {
     }
   }, [verifiedData, verifyTokenError, verifyTokenLoading]);
 
+  const displayedEmail = authEmail || verifiedData?.user.email;
+
   const profileData = [
     {
       key: "Name",
@@ -63,7 +73,7 @@ const Profile = () => {
     },
     {
       key: "Email",
-      value: verifiedData?.user.email,
+      value: displayedEmail,
     },
     {
       key: "User Id",
@@ -90,7 +100,7 @@ const Profile = () => {
         <div className="d-flex flex-column align-items-center bg-light-subtle border rounded-2 p-3 mb-2">
           <AvatarUpload
             src={profileImage}
-            name={verifiedData?.user.name || verifiedData?.user.email || ""}
+            name={verifiedData?.user.name || displayedEmail || ""}
             autoUpload
             onUploadSuccess={(nextImage) => updateProfileImage(nextImage)}
           />
@@ -129,15 +139,69 @@ const Profile = () => {
         </div>
       </DataView>
 
-      <details className="email-help"><summary>Change email</summary><EmailFlow purpose="account" token={token||undefined} done={(token,user)=>{authenticateUser({...user,token});navigate(PAGES.PROFILE)}}/></details>
-      <DataView label="Change password">
+      <DataView label={t("profile.security.change_email")}>
         <Button
           icon="exchange-alt"
-          onClick={() => navigate(PAGES.CHANGE_PASSWORD)}
+          onClick={() => setIsEmailModalOpen(true)}
         >
           {t("commons.buttons.change.label")}
         </Button>
       </DataView>
+      <DataView label={t("profile.security.change_password")}>
+        <Button
+          icon="exchange-alt"
+          onClick={() => setIsPasswordModalOpen(true)}
+        >
+          {t("commons.buttons.change.label")}
+        </Button>
+      </DataView>
+
+      <Modal
+        title={t("profile.security.change_email")}
+        isVisible={isEmailModalOpen}
+        setIsVisible={setIsEmailModalOpen}
+        isLoading={isEmailBusy}
+      >
+        {isEmailModalOpen && (
+          <>
+            {displayedEmail && (
+              <p className="text-body-secondary small mb-3">
+                {t("profile.security.current_email")}{" "}
+                <strong className="text-body">{displayedEmail}</strong>
+              </p>
+            )}
+            <EmailFlow
+              purpose="account"
+              token={token || undefined}
+              compact
+              cancelLabel={t("commons.buttons.cancel.label")}
+              cancel={() => setIsEmailModalOpen(false)}
+              onBusyChange={setIsEmailBusy}
+              done={(nextToken, user) => {
+                authenticateUser({ ...(user ?? {}), token: nextToken });
+                setIsEmailModalOpen(false);
+                openToast(t("profile.security.email_updated_toast"), "success");
+              }}
+            />
+          </>
+        )}
+      </Modal>
+
+      <Modal
+        title={t("profile.security.change_password")}
+        isVisible={isPasswordModalOpen}
+        setIsVisible={setIsPasswordModalOpen}
+        isLoading={isPasswordBusy}
+      >
+        {isPasswordModalOpen && (
+          <ChangePasswordForm
+            inModal
+            onCancel={() => setIsPasswordModalOpen(false)}
+            onLoadingChange={setIsPasswordBusy}
+            onSuccess={() => setIsPasswordModalOpen(false)}
+          />
+        )}
+      </Modal>
 
       <ErrorView mode="danger" error={adminRequestError} />
       <ErrorView error={adminRequestSuccess} />

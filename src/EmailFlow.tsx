@@ -1,5 +1,7 @@
 import configs from "./configs";
 import { useState, useEffect } from "react";
+import InputText from "./ui/input-text";
+import Button from "./ui/button";
 import "./EmailFlow.css";
 const base = configs.API_BASE_URL + "/api";
 const supportEmail = configs.supportEmail;
@@ -10,6 +12,9 @@ type Props = {
   token?: string;
   signup?: { email: string; name: string; password: string };
   cancel?: () => void;
+  cancelLabel?: string;
+  compact?: boolean;
+  onBusyChange?: (busy: boolean) => void;
   done?: (token: string, user: Details) => void;
 };
 
@@ -34,6 +39,9 @@ export function EmailFlow({
   token,
   signup,
   cancel,
+  cancelLabel,
+  compact = false,
+  onBusyChange,
   done,
 }: Props) {
   const [email, setEmail] = useState(signup?.email || current || "");
@@ -55,6 +63,14 @@ export function EmailFlow({
     const timer = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
+  useEffect(() => {
+    return () => {
+      onBusyChange?.(false);
+    };
+  }, [onBusyChange]);
   async function run(send: boolean) {
     setBusy(true);
     setError("");
@@ -106,13 +122,26 @@ export function EmailFlow({
   }
   if (complete)
     return (
-      <p role="status">
+      <p role="status" className="text-body-secondary small mb-0">
         Your email is verified. Sign in with your new address.
       </p>
     );
+  const submitLabel = busy
+    ? "Please wait…"
+    : !challengeId
+      ? "Send code"
+      : reclaim
+        ? signup
+          ? "Create separate account"
+          : "Claim address for this account"
+        : signup
+          ? "Verify and create account"
+          : "Verify email";
+  const resolvedCancelLabel =
+    cancelLabel || (signup ? "Edit signup details" : "Sign out");
   return (
     <form
-      className="email-flow"
+      className={`email-flow${compact ? " email-flow--compact" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
         void run(!challengeId);
@@ -121,130 +150,199 @@ export function EmailFlow({
       <fieldset disabled={busy}>
         {challengeId ? (
           <>
-            <p role="status">
-              Enter the six-digit code sent to <strong>{target}</strong>. It
-              expires in 10 minutes.
+            <p role="status" className="text-body-secondary small mb-3">
+              Enter the six-digit code sent to{" "}
+              <strong className="text-body">{target}</strong>. It expires in 10
+              minutes.
             </p>
-            <label>
-              Verification code
-              <input
-                required
-                autoFocus
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value);
-                  setReclaim(false);
-                }}
-              />
-            </label>
+            <InputText
+              label="Verification code"
+              required
+              autoFocus
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              disabled={busy}
+              value={code}
+              onChange={(value: string) => {
+                setCode(value);
+                setReclaim(false);
+              }}
+            />
             {reclaim && (
-              <p role="alert">
+              <div
+                role="alert"
+                className="alert alert-warning py-2 px-3 small mb-3"
+              >
                 An unverified account uses this address.{" "}
                 {signup
                   ? "Creating a separate account will remove this address from it. If it’s yours, go back and sign in to keep your data."
                   : "Claiming it removes the address from that account. Your current account keeps its data. No data will be transferred."}
-              </p>
+              </div>
             )}
           </>
         ) : (
           <>
             {recover && (
-              <label>
-                Previous email
-                <input
-                  type="email"
-                  required
-                  value={formerEmail}
-                  onChange={(e) => setFormer(e.target.value)}
-                />
-              </label>
+              <InputText
+                label="Previous email"
+                type="email"
+                autoComplete="email"
+                required
+                disabled={busy}
+                value={formerEmail}
+                onChange={setFormer}
+              />
             )}
             {support && (
-              <label>
-                Invitation from support
-                <input
-                  required
-                  value={invitation}
-                  onChange={(e) => setInvitation(e.target.value)}
-                />
-              </label>
+              <InputText
+                label="Invitation from support"
+                required
+                disabled={busy}
+                value={invitation}
+                onChange={setInvitation}
+              />
             )}
             {signup ? (
-              <p>
-                Send a verification code to <strong>{email}</strong>?
+              <p className="text-body-secondary small mb-3">
+                Send a verification code to{" "}
+                <strong className="text-body">{email}</strong>?
               </p>
             ) : (
-              <label>
-                {current ? "Email address" : "New email address"}
-                <input
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
+              <InputText
+                label={current ? "Email address" : "New email address"}
+                required
+                type="email"
+                autoComplete="email"
+                disabled={busy}
+                value={email}
+                onChange={setEmail}
+              />
             )}
             {!signup && (recover || support || target !== current) && (
-              <label>
-                {support
-                  ? "New password"
-                  : recover
-                    ? "Original password"
-                    : "Current password"}
-                <input
-                  type="password"
-                  required
-                  minLength={support ? 8 : 1}
-                  autoComplete={support ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
+              <InputText
+                label={
+                  support
+                    ? "New password"
+                    : recover
+                      ? "Original password"
+                      : "Current password"
+                }
+                type="password"
+                showPasswordToggle
+                required
+                minLength={support ? 8 : 1}
+                autoComplete={support ? "new-password" : "current-password"}
+                disabled={busy}
+                value={password}
+                onChange={setPassword}
+              />
             )}
           </>
         )}
-        {error && <p role="alert">{error}</p>}
-        <button type="submit">
-          {busy
-            ? "Please wait…"
-            : !challengeId
-              ? "Send code"
-              : reclaim
-                ? signup
-                  ? "Create separate account"
-                  : "Claim address for this account"
-                : signup
-                  ? "Verify and create account"
-                  : "Verify email"}
-        </button>
-        {challengeId && (
-          <>
-            <button type="button" disabled={wait > 0} onClick={() => run(true)}>
-              Resend code{wait > 0 ? " in " + wait + "s" : ""}
-            </button>
-            {!signup && (
-              <button
+        {error && (
+          <div role="alert" className="alert alert-danger py-2 px-3 small mb-3">
+            {error}
+          </div>
+        )}
+        {compact ? (
+          <div className="d-flex flex-wrap justify-content-end gap-2 pt-3 mt-3 border-top">
+            {challengeId && (
+              <>
+                <Button
+                  type="button"
+                  mode="outline-secondary"
+                  disabled={busy || wait > 0}
+                  onClick={() => void run(true)}
+                >
+                  Resend code{wait > 0 ? " in " + wait + "s" : ""}
+                </Button>
+                {!signup && (
+                  <Button
+                    type="button"
+                    mode="outline-secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      setChallenge("");
+                      setError("");
+                      setReclaim(false);
+                    }}
+                  >
+                    Edit details
+                  </Button>
+                )}
+              </>
+            )}
+            {cancel && (
+              <Button
                 type="button"
-                onClick={() => {
-                  setChallenge("");
-                  setError("");
-                  setReclaim(false);
-                }}
+                mode="secondary"
+                icon="close"
+                disabled={busy}
+                onClick={cancel}
               >
-                Edit details
-              </button>
+                {resolvedCancelLabel}
+              </Button>
             )}
-          </>
-        )}
-        {cancel && (
-          <button type="button" onClick={cancel}>
-            {signup ? "Edit signup details" : "Sign out"}
-          </button>
+            <Button
+              type="submit"
+              mode="primary"
+              icon={challengeId ? "check" : "paper-plane"}
+              isLoading={busy}
+              disabled={busy}
+            >
+              {submitLabel}
+            </Button>
+          </div>
+        ) : (
+          <div className="d-grid gap-2 mt-2">
+            <Button
+              type="submit"
+              mode="primary"
+              icon={challengeId ? "check" : "paper-plane"}
+              isLoading={busy}
+              disabled={busy}
+            >
+              {submitLabel}
+            </Button>
+            {challengeId && (
+              <>
+                <Button
+                  type="button"
+                  mode="outline-secondary"
+                  disabled={busy || wait > 0}
+                  onClick={() => void run(true)}
+                >
+                  Resend code{wait > 0 ? " in " + wait + "s" : ""}
+                </Button>
+                {!signup && (
+                  <Button
+                    type="button"
+                    mode="outline-secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      setChallenge("");
+                      setError("");
+                      setReclaim(false);
+                    }}
+                  >
+                    Edit details
+                  </Button>
+                )}
+              </>
+            )}
+            {cancel && (
+              <Button
+                type="button"
+                mode="secondary"
+                disabled={busy}
+                onClick={cancel}
+              >
+                {resolvedCancelLabel}
+              </Button>
+            )}
+          </div>
         )}
       </fieldset>
     </form>
@@ -254,10 +352,10 @@ export function Recovery() {
   const [recover, setRecover] = useState(false);
   const [support, setSupport] = useState(false);
   return (
-    <section className="email-help">
+    <section className="email-help mt-3">
       <details onToggle={(event) => setRecover(event.currentTarget.open)}>
         <summary>Recover a previous account</summary>
-        <p>
+        <p className="text-body-secondary small">
           If someone claimed your unverified address, enter your former sign-in
           details and a different email you control.
         </p>
@@ -265,7 +363,7 @@ export function Recovery() {
       </details>
       <details>
         <summary>Forgot your password before verifying?</summary>
-        <p>
+        <p className="text-body-secondary small">
           Contact{" "}
           {supportEmail ? (
             <a href={"mailto:" + supportEmail}>{supportEmail}</a>

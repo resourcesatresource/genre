@@ -16,6 +16,11 @@ import Icon from "../icon";
  *   autoComplete?: string,
  *   maxLength?: number,
  *   showPasswordToggle?: boolean,
+ *   inputMode?: import("react").HTMLAttributes<HTMLInputElement>["inputMode"],
+ *   pattern?: string,
+ *   autoFocus?: boolean,
+ *   minLength?: number,
+ *   disabled?: boolean,
  * }} props
  */
 const InputText = ({
@@ -32,6 +37,11 @@ const InputText = ({
   autoComplete = undefined,
   maxLength = undefined,
   showPasswordToggle = false,
+  inputMode = undefined,
+  pattern = undefined,
+  autoFocus = false,
+  minLength = undefined,
+  disabled = false,
 }) => {
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -54,6 +64,11 @@ const InputText = ({
       placeholder={placeholder}
       autoComplete={autoComplete}
       maxLength={maxLength}
+      minLength={minLength}
+      inputMode={inputMode}
+      pattern={pattern}
+      autoFocus={autoFocus}
+      disabled={disabled}
       aria-invalid={Boolean(error)}
       aria-describedby={error ? errorId : undefined}
       onBlur={onBlur}
@@ -73,6 +88,7 @@ const InputText = ({
           <button
             className="btn border border-secondary-subtle"
             type="button"
+            disabled={disabled}
             aria-label={isPasswordVisible ? "Hide password" : "Show password"}
             onClick={() => setIsPasswordVisible((prev) => !prev)}
           >

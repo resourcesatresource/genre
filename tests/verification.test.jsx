@@ -13,6 +13,46 @@ import axios from "axios";
 import UserProvider from "../src/components/UserProvider";
 import ProtectedRoutes from "../src/navigation/protected-routes";
 import { EmailFlow, Recovery } from "../src/EmailFlow";
+import Profile from "../src/pages/profile";
+
+vi.mock("../src/pages/profile/bio-editor", () => ({
+  default: () => null,
+}));
+
+vi.mock("../src/components/AvatarUpload", () => ({
+  default: () => null,
+}));
+
+vi.mock("../src/hooks/use-https", () => ({
+  usePost: (path) => {
+    if (path === "/api/auth/verify-token") {
+      return {
+        data: {
+          status: "OK",
+          user: {
+            _id: "user-1",
+            name: "Alice",
+            email: "old@example.com",
+            isAdmin: false,
+          },
+        },
+        error: null,
+        loading: false,
+        execute: vi.fn(),
+        success: true,
+        errorKind: null,
+      };
+    }
+    return {
+      data: null,
+      error: null,
+      loading: false,
+      execute: vi.fn(),
+      success: null,
+      errorKind: null,
+    };
+  },
+}));
 
 afterEach(() => {
   cleanup();
@@ -110,4 +150,90 @@ test("correcting an occupied address requires a second explicit confirmation", a
     code: "001234",
     reclaim: true,
   });
+});
+
+test("profile opens unified change email and change password modals", async () => {
+  localStorage.setItem(
+    "genre-auth",
+    JSON.stringify({
+      token: "old-token",
+      user: "old@example.com",
+      _id: "user-1",
+      name: "Alice",
+    }),
+  );
+  vi.spyOn(axios, "post").mockImplementation(async (_url, body) => ({
+    data: {
+      verificationRequired: false,
+      user: {
+        _id: "user-1",
+        name: "Alice",
+        email:
+          body?.token === "new-token" ? "new@example.com" : "old@example.com",
+        isAdmin: false,
+      },
+    },
+  }));
+  const send = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ challengeId: "ticket-1" }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        token: "new-token",
+        user: {
+          _id: "user-1",
+          name: "Alice",
+          email: "new@example.com",
+          isAdmin: false,
+        },
+      }),
+    });
+
+  const { container } = render(
+    <UserProvider>
+      <MemoryRouter
+        initialEntries={["/me"]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Profile />
+      </MemoryRouter>
+    </UserProvider>,
+  );
+
+  expect(container.querySelector("details.email-help")).toBeNull();
+  const changeButtons = await screen.findAllByRole("button", {
+    name: "Change",
+  });
+  expect(changeButtons).toHaveLength(2);
+
+  fireEvent.click(changeButtons[0]);
+  expect(await screen.findByText("Current email:")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("New email address"), {
+    target: { value: "new@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText("Current password"), {
+    target: { value: "secret123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+  fireEvent.change(await screen.findByLabelText("Verification code"), {
+    target: { value: "123456" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).toBeNull(),
+  );
+  expect(await screen.findByText("new@example.com")).toBeTruthy();
+  expect(send).toHaveBeenCalledTimes(2);
+
+  fireEvent.click(changeButtons[1]);
+  expect(await screen.findByLabelText("Current Password")).toBeTruthy();
+  expect(screen.getByLabelText("New Password")).toBeTruthy();
+  expect(screen.getByLabelText("Confirm New Password")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
