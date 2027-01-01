@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { snakeCase } from "lodash";
 
+import {useUser} from "../../services/user";
 import Button from "../../ui/button";
 import InputText from "../../ui/input-text";
 import PageWrapper from "../../ui/page-wrapper";
@@ -20,6 +21,7 @@ import {
 } from "../../helpers/validation";
 
 const ChangePassword = () => {
+  const {logout}=useUser();
   const { openToast } = useToast();
   const { navigateTo } = useNavigation();
 
@@ -153,7 +155,7 @@ const ChangePassword = () => {
         newPassword: "",
         confirmedNewPassword: "",
       });
-      navigateTo(PAGES.PROFILE);
+      logout();navigateTo(PAGES.AUTH);
     }
   }, [success, error, errorKind]);
 

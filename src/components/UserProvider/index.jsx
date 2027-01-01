@@ -1,3 +1,4 @@
+import { EmailFlow } from "../../EmailFlow";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -21,7 +22,7 @@ const readCachedProfileImage = (userId) => {
     const raw = localStorage.getItem(PROFILE_IMAGE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed?.userId === userId ? parsed.profileImage ?? null : null;
+    return parsed?.userId === userId ? (parsed.profileImage ?? null) : null;
   } catch {
     return null;
   }
@@ -35,7 +36,7 @@ const writeCachedProfileImage = (userId, profileImage) => {
     }
     localStorage.setItem(
       PROFILE_IMAGE_STORAGE_KEY,
-      JSON.stringify({ userId, profileImage })
+      JSON.stringify({ userId, profileImage }),
     );
   } catch {
     // Ignore storage quota / privacy mode errors
@@ -43,9 +44,11 @@ const writeCachedProfileImage = (userId, profileImage) => {
 };
 
 const UserProvider = ({ children }) => {
+  const [check, setCheck] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [auth, setAuth] = useState(() => readStoredAuth());
   const [profileImage, setProfileImage] = useState(() =>
-    readCachedProfileImage(auth?._id)
+    readCachedProfileImage(auth?._id),
   );
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [verifiedAccess, setVerifiedAccess] = useState(null);
@@ -53,7 +56,10 @@ const UserProvider = ({ children }) => {
 
   const token = auth?.token;
   const userId = auth?._id;
-  const verifiedRole = verifiedAccess && token && verifiedAccess.token === token ? verifiedAccess.role : null;
+  const verifiedRole =
+    verifiedAccess && token && verifiedAccess.token === token
+      ? verifiedAccess.role
+      : null;
 
   const updateProfileImage = useCallback(
     (nextImage, targetUserId = userId) => {
@@ -61,7 +67,7 @@ const UserProvider = ({ children }) => {
       setProfileImage(normalized);
       writeCachedProfileImage(targetUserId, normalized);
     },
-    [userId]
+    [userId],
   );
 
   const authenticateUser = useCallback(
@@ -86,14 +92,16 @@ const UserProvider = ({ children }) => {
         return nextAuth;
       });
 
-      if (Object.prototype.hasOwnProperty.call(userData ?? {}, "profileImage")) {
+      if (
+        Object.prototype.hasOwnProperty.call(userData ?? {}, "profileImage")
+      ) {
         updateProfileImage(
           userData.profileImage ?? null,
-          userData?._id ?? userId
+          userData?._id ?? userId,
         );
       }
     },
-    [updateProfileImage, userId]
+    [updateProfileImage, userId],
   );
 
   const logout = useCallback(() => {
@@ -112,21 +120,39 @@ const UserProvider = ({ children }) => {
     }
 
     const version = ++requestVersion.current;
+    setFailed(false);
     setVerifiedAccess(null);
     setIsProfileLoading(true);
     try {
       const response = await axios.post(
         `${configs.API_BASE_URL}${POST_AUTH_VERIFY_TOKEN}`,
-        { token }
+        { token },
       );
       const verifiedUser = response?.data?.user;
-      if (version !== requestVersion.current) return;
-      if (verifiedUser && ["user", "admin", "superUser"].includes(verifiedUser.role)) {
+      if (
+        version !== requestVersion.current ||
+        readStoredAuth()?.token !== token
+      )
+        return;
+      setCheck({
+        token,
+        email: verifiedUser?.email,
+        pending: !!response.data.verificationRequired,
+      });
+      if (
+        verifiedUser &&
+        ["user", "admin", "superUser"].includes(verifiedUser.role)
+      ) {
         setVerifiedAccess({ token, role: verifiedUser.role });
         authenticateUser({ ...verifiedUser, token });
       }
     } catch (error) {
-      if (version !== requestVersion.current) return;
+      if (
+        version !== requestVersion.current ||
+        readStoredAuth()?.token !== token
+      )
+        return;
+      setFailed(true);
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
       const isRejectedToken =
@@ -136,7 +162,9 @@ const UserProvider = ({ children }) => {
           message === "Invalid credentials!");
 
       if (isRejectedToken) {
-        toast.error("Your session has expired or is no longer valid. Please sign in again.");
+        toast.error(
+          "Your session has expired or is no longer valid. Please sign in again.",
+        );
         logout();
       }
       // Keep existing state on transient network / server startup failures
@@ -174,11 +202,17 @@ const UserProvider = ({ children }) => {
   }, [token, userId, refreshProfile]);
 
   useEffect(() => {
-    if (!token) { setVerifiedAccess(null); return; }
+    if (!token) {
+      setVerifiedAccess(null);
+      return;
+    }
     const refresh = () => refreshProfile();
     window.addEventListener("focus", refresh);
     window.addEventListener("role-access-denied", refresh);
-    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("role-access-denied", refresh); };
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("role-access-denied", refresh);
+    };
   }, [token, refreshProfile]);
 
   const contextValue = useMemo(
@@ -201,11 +235,52 @@ const UserProvider = ({ children }) => {
       isProfileLoading,
       refreshProfile,
       updateProfileImage,
-    ]
+    ],
   );
 
+  let verificationGate = null;
+  if (token && check?.token !== token)
+    verificationGate = (
+      <main className="email-check">
+        {failed ? (
+          <>
+            <p>Unable to check your account.</p>
+            <button
+              onClick={() => {
+                setFailed(false);
+                refreshProfile();
+              }}
+            >
+              Try again
+            </button>{" "}
+            <button onClick={logout}>Sign out</button>
+          </>
+        ) : (
+          <p role="status">Checking your account…</p>
+        )}
+      </main>
+    );
+  else if (token && check?.pending)
+    verificationGate = (
+      <main className="email-check">
+        <h1>Verify your email</h1>
+        <p>
+          Confirm your address or correct it below. To use a different address,
+          enter your current password.
+        </p>
+        <EmailFlow
+          key={token}
+          purpose="account"
+          current={check.email}
+          token={token}
+          cancel={logout}
+          done={(token, user) => authenticateUser({ ...user, token })}
+        />
+        <a href="/recover">Recover an account</a>
+      </main>
+    );
   return (
-    <UserContext.Provider value={contextValue}>
+    <UserContext.Provider value={{ ...contextValue, verificationGate }}>
       {children}
     </UserContext.Provider>
   );

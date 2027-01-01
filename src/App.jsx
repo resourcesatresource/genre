@@ -16,6 +16,7 @@ import { PAGES } from "./constants/navigation";
 import ChangePassword from "./pages/change-password";
 import ModerationManagement from "./pages/moderation-management";
 import UsersListing from "./pages/users";
+import { Recovery } from "./EmailFlow";
 import ResetPassword from "./pages/reset-password";
 import Connections from "./pages/connections";
 import UpdateProfile from "./pages/update-profile";
@@ -39,6 +40,7 @@ function App() {
             path={PAGES.REGISTER}
             element={<AuthRouteAlias mode="signup" />}
           />
+          <Route path="/recover" element={<main className="container"><Recovery /></main>} />
           <Route path={PAGES.RESET_PASSWORD} element={<ResetPassword />} />
           <Route element={<ProtectedRoutes />}>
             <Route path={PAGES.ADD_GENRE} element={<CreateGenre />} />

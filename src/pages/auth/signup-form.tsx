@@ -1,11 +1,9 @@
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useState } from "react";
 
-import { usePost } from "../../hooks/use-https";
-import { POST_USER } from "../../constants/api-endpoints";
+import { EmailFlow } from "../../EmailFlow";
 import { useUser } from "../../services/user";
 import { useToast } from "../../hooks/use-toast";
 import { t } from "../../services/i18n";
-import ErrorView from "../../components/ErrorView";
 import Icon from "../../ui/icon";
 import Button from "../../ui/button";
 import {
@@ -14,7 +12,6 @@ import {
   validateNewPassword,
   validateRequiredTrimmed,
 } from "../../helpers/validation";
-import type { SignupApiResponse } from "./types";
 
 interface SignupFormProps {
   email: string;
@@ -22,11 +19,7 @@ interface SignupFormProps {
   onSwitchToLogin: () => void;
 }
 
-const SignupForm: React.FC<SignupFormProps> = ({
-  email,
-  onEmailChange,
-  onSwitchToLogin,
-}) => {
+const SignupForm: React.FC<SignupFormProps> = ({ email, onEmailChange }) => {
   const { authenticateUser } = useUser();
   const { openToast } = useToast();
 
@@ -39,33 +32,15 @@ const SignupForm: React.FC<SignupFormProps> = ({
     password?: string;
   }>({});
 
-  const { data, error, execute, loading } = usePost<SignupApiResponse>(
-    POST_USER,
-    {
-      lazy: true,
-    }
-  );
-
-  useEffect(() => {
-    if (!error && data) {
-      openToast(t("auth.signup.toasts.successful_signup.label"), "success");
-
-      if (data.token) {
-        authenticateUser(data);
-      } else {
-        onSwitchToLogin();
-      }
-    }
-  }, [data, error, authenticateUser, openToast, onSwitchToLogin]);
-
+  const [verify, setVerify] = useState(false);
   const validateField = (
     field: "name" | "email" | "password",
-    value: string
+    value: string,
   ): string => {
     if (field === "name") {
       return validateRequiredTrimmed(
         value,
-        t("auth.inputs.name.errors.empty.label")
+        t("auth.inputs.name.errors.empty.label"),
       );
     }
 
@@ -73,14 +48,14 @@ const SignupForm: React.FC<SignupFormProps> = ({
       return validateEmail(
         value,
         t("auth.inputs.email.errors.empty.label"),
-        t("auth.inputs.email.errors.invalid.label")
+        t("auth.inputs.email.errors.invalid.label"),
       );
     }
 
     return validateNewPassword(
       value,
       t("auth.inputs.password.errors.empty.label"),
-      t("auth.inputs.password.errors.minLength.label")
+      t("auth.inputs.password.errors.minLength.label"),
     );
   };
 
@@ -98,13 +73,24 @@ const SignupForm: React.FC<SignupFormProps> = ({
       return;
     }
 
-    execute(POST_USER, {
-      name: name.trim(),
-      email: email.trim(),
-      password: password.trim(),
-    });
+    setVerify(true);
   };
-
+  if (verify)
+    return (
+      <EmailFlow
+        purpose="signup"
+        signup={{
+          name: name.trim(),
+          email: email.trim(),
+          password: password.trim(),
+        }}
+        cancel={() => setVerify(false)}
+        done={(token, user) => {
+          authenticateUser({ ...user, token });
+          openToast(t("auth.signup.toasts.successful_signup.label"), "success");
+        }}
+      />
+    );
   return (
     <form onSubmit={handleSubmit} className="form" noValidate>
       <div className="form-row mb-3">
@@ -215,16 +201,10 @@ const SignupForm: React.FC<SignupFormProps> = ({
         </div>
       </div>
       <div className="d-grid">
-        <Button
-          type="submit"
-          icon="user-plus"
-          disabled={loading}
-          isLoading={loading}
-        >
-          {t("auth.signup.submit")}
+        <Button type="submit" icon="user-plus">
+          Continue to verification
         </Button>
       </div>
-      <ErrorView mode="danger" error={error ?? undefined} />
     </form>
   );
 };

@@ -11,6 +11,7 @@ import { PAGES } from "../../constants/navigation";
 import { t } from "../../services/i18n";
 import { usePost } from "../../hooks/use-https";
 import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
+import {EmailFlow} from "../../EmailFlow";
 import PageWrapper from "../../ui/page-wrapper";
 import { useUser } from "../../services/user";
 import { useTheme } from "../../theme";
@@ -128,6 +129,7 @@ const Profile = () => {
         </div>
       </DataView>
 
+      <details className="email-help"><summary>Change email</summary><EmailFlow purpose="account" token={token||undefined} done={(token,user)=>{authenticateUser({...user,token});navigate(PAGES.PROFILE)}}/></details>
       <DataView label="Change password">
         <Button
           icon="exchange-alt"

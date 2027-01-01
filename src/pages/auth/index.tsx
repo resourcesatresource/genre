@@ -14,6 +14,7 @@ import { usePost } from "../../hooks/use-https";
 import { useToast } from "../../hooks/use-toast";
 import { useAuthContext } from "../../store";
 import { t } from "../../services/i18n";
+import {Recovery} from "../../EmailFlow";
 import LoginForm from "./login-form";
 import SignupForm from "./signup-form";
 import RequestResetPasswordModal from "./request-reset-password-modal";
@@ -51,7 +52,7 @@ const AuthPage: React.FC = () => {
   useEffect(() => {
     if (!requestResetPasswordError && requestResetPasswordSuccess) {
       setIsPasswordResetModalOpen(false);
-      openToast(t("login.toasts.successful_reset_request.label"), "success");
+      openToast("If the address is verified, check your inbox for a reset link.", "success");
     }
   }, [requestResetPasswordError, requestResetPasswordSuccess, openToast]);
 
@@ -143,6 +144,7 @@ const AuthPage: React.FC = () => {
                 />
               )}
 
+              {isLoginMode&&<Recovery/>}
               <hr className="my-4 border-secondary opacity-25" />
 
               <p className="mb-0 text-center text-body-secondary">
