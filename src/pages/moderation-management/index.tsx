@@ -59,7 +59,7 @@ const ModerationApproval = () => {
   const handleValueClick = (key: number, values: string[]) => {
     if (key === TableField.Action) {
       handleModeratorActions(
-        values[TableField.Email],
+        values[TableField.Id],
         values[TableField.Action] as ModerationActions
       );
     }
