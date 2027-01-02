@@ -11,10 +11,16 @@ export const UserContext = createContext({
   logout: () => {},
   /** @type {string | null} */
   profileImage: null,
+  /** @type {string | null} */
+  profileHeader: null,
   isProfileLoading: false,
   refreshProfile: async () => {},
   updateProfileImage: (image, targetUserId) => ({
     image,
+    targetUserId,
+  }),
+  updateProfileHeader: (header, targetUserId) => ({
+    header,
     targetUserId,
   }),
 });

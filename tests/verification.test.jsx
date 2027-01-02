@@ -23,34 +23,39 @@ vi.mock("../src/components/AvatarUpload", () => ({
   default: () => null,
 }));
 
+const mockVerifyTokenResponse = {
+  data: {
+    status: "OK",
+    user: {
+      _id: "user-1",
+      name: "Alice",
+      email: "old@example.com",
+      isAdmin: false,
+    },
+  },
+  error: null,
+  loading: false,
+  execute: vi.fn(),
+  success: true,
+  errorKind: null,
+};
+
+const mockEmptyHttpsResponse = {
+  data: null,
+  error: null,
+  loading: false,
+  execute: vi.fn(),
+  success: null,
+  errorKind: null,
+};
+
 vi.mock("../src/hooks/use-https", () => ({
+  usePatch: () => mockEmptyHttpsResponse,
   usePost: (path) => {
     if (path === "/api/auth/verify-token") {
-      return {
-        data: {
-          status: "OK",
-          user: {
-            _id: "user-1",
-            name: "Alice",
-            email: "old@example.com",
-            isAdmin: false,
-          },
-        },
-        error: null,
-        loading: false,
-        execute: vi.fn(),
-        success: true,
-        errorKind: null,
-      };
+      return mockVerifyTokenResponse;
     }
-    return {
-      data: null,
-      error: null,
-      loading: false,
-      execute: vi.fn(),
-      success: null,
-      errorKind: null,
-    };
+    return mockEmptyHttpsResponse;
   },
 }));
 

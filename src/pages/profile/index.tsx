@@ -9,8 +9,11 @@ import { DataViewProps, VerifiedData } from "./typings";
 import Button from "../../ui/button";
 import { PAGES } from "../../constants/navigation";
 import { t } from "../../services/i18n";
-import { usePost } from "../../hooks/use-https";
-import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
+import {
+  PATCH_USER,
+  POST_AUTH_VERIFY_TOKEN,
+} from "../../constants/api-endpoints";
+import { usePatch, usePost } from "../../hooks/use-https";
 import { EmailFlow } from "../../EmailFlow";
 import PageWrapper from "../../ui/page-wrapper";
 import Modal from "../../ui/modal";
@@ -18,6 +21,7 @@ import { useUser } from "../../services/user";
 import { useTheme } from "../../theme";
 import { useToast } from "../../hooks/use-toast";
 import AvatarUpload from "../../components/AvatarUpload";
+import ProfileHeaderUpload from "../../components/ProfileHeaderUpload";
 import ChangePasswordForm from "../change-password/change-password-form";
 import BioEditor from "./bio-editor";
 
@@ -33,7 +37,13 @@ const DataView: React.FC<DataViewProps> = ({ label, children }) => {
 const Profile = () => {
   const { authToken: token, email: authEmail, role } = useAuthContext();
   const navigate = useNavigate();
-  const { authenticateUser, profileImage, updateProfileImage } = useUser();
+  const {
+    authenticateUser,
+    profileImage,
+    profileHeader,
+    updateProfileImage,
+    updateProfileHeader,
+  } = useUser();
   const { resolvedTheme } = useTheme();
   const { openToast } = useToast();
 
@@ -43,6 +53,38 @@ const Profile = () => {
   const [isEmailBusy, setIsEmailBusy] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isPasswordBusy, setIsPasswordBusy] = useState(false);
+  const removingAvatarRef = React.useRef(false);
+
+  const {
+    execute: removeAvatarRequest,
+    loading: isRemovingAvatar,
+    error: removeAvatarError,
+    success: removeAvatarSuccess,
+  } = usePatch(PATCH_USER, { lazy: true });
+
+  useEffect(() => {
+    if (!removingAvatarRef.current) {
+      return;
+    }
+
+    if (removeAvatarSuccess) {
+      removingAvatarRef.current = false;
+      updateProfileImage(null);
+      openToast(t("profile.avatar.toasts.successful_remove"), "success");
+      return;
+    }
+
+    if (removeAvatarError) {
+      removingAvatarRef.current = false;
+      openToast(removeAvatarError, "error");
+    }
+  }, [removeAvatarSuccess, removeAvatarError]);
+
+  const handleRemoveAvatar = () => {
+    if (isRemovingAvatar || !profileImage) return;
+    removingAvatarRef.current = true;
+    removeAvatarRequest(PATCH_USER, { profileImage: null });
+  };
 
   const {
     data: verifiedData,
@@ -84,27 +126,66 @@ const Profile = () => {
   return (
     <PageWrapper isLoading={verifyTokenLoading}>
       <>
-        <div className="d-flex justify-content-end bg-info-subtle p-2 rounded-3 mb-2">
-          <Button
-            icon="edit"
-            onClick={() =>
-              navigate(PAGES.EDIT_PROFILE, {
-                state: verifiedData?.user,
-              })
-            }
-            mode={resolvedTheme === "dark" ? "light" : "dark"}
-          >
-            Edit Profile
-          </Button>
-        </div>
-        <div className="d-flex flex-column align-items-center bg-light-subtle border rounded-2 p-3 mb-2">
-          <AvatarUpload
-            src={profileImage}
-            name={verifiedData?.user.name || displayedEmail || ""}
+        <section className="bg-light-subtle border rounded-3 overflow-hidden mb-3">
+          <ProfileHeaderUpload
+            src={profileHeader}
             autoUpload
-            onUploadSuccess={(nextImage) => updateProfileImage(nextImage)}
+            onUploadSuccess={(nextHeader) => updateProfileHeader(nextHeader)}
           />
-        </div>
+          <div className="px-3 pb-3">
+            <div className="d-flex flex-wrap align-items-end justify-content-between gap-3">
+              <div className="d-flex align-items-end gap-3 flex-wrap">
+                <div className="genre-profile-hero-avatar">
+                  <AvatarUpload
+                    src={profileImage}
+                    name={verifiedData?.user.name || displayedEmail || ""}
+                    autoUpload
+                    allowRemove={false}
+                    showHint={false}
+                    onUploadSuccess={(nextImage) =>
+                      updateProfileImage(nextImage)
+                    }
+                  />
+                </div>
+                <div className="pt-2">
+                  <h1 className="h5 mb-0 fw-semibold">
+                    {verifiedData?.user.name || displayedEmail || "Profile"}
+                  </h1>
+                  {verifiedData?.user.username && (
+                    <div className="text-body-secondary small">
+                      @{verifiedData.user.username}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="d-flex flex-wrap gap-2 pt-2">
+                {profileImage && (
+                  <Button
+                    mode="outline-danger"
+                    size="sm"
+                    icon="trash"
+                    disabled={isRemovingAvatar}
+                    isLoading={isRemovingAvatar}
+                    onClick={handleRemoveAvatar}
+                  >
+                    {t("profile.avatar.remove_button")}
+                  </Button>
+                )}
+                <Button
+                  icon="edit"
+                  onClick={() =>
+                    navigate(PAGES.EDIT_PROFILE, {
+                      state: verifiedData?.user,
+                    })
+                  }
+                  mode={resolvedTheme === "dark" ? "light" : "dark"}
+                >
+                  Edit Profile
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
         {profileData.map((attribute, index) => {
           return (
             <DataView key={index} label={attribute.key}>

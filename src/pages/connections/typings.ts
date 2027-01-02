@@ -18,6 +18,7 @@ export interface Connection {
 export interface CustomerUserRef {
   _id: string;
   profileImage: string | null;
+  profileHeader?: string | null;
   username?: string;
 }
 
