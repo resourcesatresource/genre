@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import Logout from "../Logout";
@@ -18,6 +18,13 @@ import Icon from "../../ui/icon";
 import Avatar from "../../ui/avatar";
 import { useTheme } from "../../theme";
 import { useUser } from "../../services/user";
+import { getNewYearState } from "../../helpers/utils/new-year";
+import {
+  isInteractiveTarget,
+  NewYearAmbient,
+  NewYearPill,
+  triggerNewYearBurst,
+} from "../NewYearAccent";
 
 const UserGreeting = ({
   userId = "",
@@ -165,6 +172,7 @@ function NavBar() {
   const { email, isAuthenticated, isAdmin, isSuperAdmin, role, name } = useAuthContext();
   const { profileImage } = useUser();
   const [activeTab, setActiveTab] = useState(pathname);
+  const newYear = useMemo(() => getNewYearState(), []);
 
   const resolvedActiveTab = resolveActiveNavTab(activeTab);
 
@@ -174,10 +182,25 @@ function NavBar() {
     }
   }, [pathname]);
 
+  const handleNavTap = (event) => {
+    if (!newYear.active || isInteractiveTarget(event.target)) return;
+    triggerNewYearBurst(event.clientX, event.clientY, {
+      reduceSnow: true,
+    });
+  };
+
   return (
     <>
-      <nav className="container mt-2 mb-2">
-        <div className="d-flex align-items-center gap-2 flex-wrap">
+      <nav
+        onClick={handleNavTap}
+        className={`container mt-2 mb-2${newYear.active ? " ny-nav-shell" : ""}`}
+      >
+        {newYear.active && <NewYearAmbient />}
+        <div
+          className={`d-flex align-items-center gap-2 flex-wrap${
+            newYear.active ? " ny-nav-content" : ""
+          }`}
+        >
           <NavTab
             title={SCREEN_TABS.HOME}
             target={TABS.HOME}
@@ -200,9 +223,16 @@ function NavBar() {
               activeTab={resolvedActiveTab}
             />
           )}
+          {newYear.active && <NewYearPill year={newYear.year} />}
           <ThemeMenu />
         </div>
-        <hr className="border border-secondary border opacity-25"></hr>
+        <hr
+          className={
+            newYear.active
+              ? "ny-divider ny-nav-content"
+              : "border border-secondary border opacity-25"
+          }
+        ></hr>
       </nav>
 
       {isAuthenticated && activeTab === PAGES.HOME && (
