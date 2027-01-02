@@ -1,0 +1,316 @@
+.ny-nav-shell {
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.ny-canvas-layer {
+  position: absolute;
+  inset: -6px -8px 0;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(220, 232, 245, 0.65) 0%,
+    rgba(240, 246, 252, 0.36) 100%
+  );
+}
+
+html.dark .ny-canvas-layer {
+  background: none;
+}
+
+.ny-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ny-nav-content {
+  position: relative;
+  z-index: 1;
+}
+
+.ny-divider {
+  position: relative;
+  height: 1px;
+  border: 0;
+  margin: 0.75rem 0 0;
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 162, 89, 0.35) 25%,
+    rgba(226, 200, 134, 0.6) 50%,
+    rgba(196, 162, 89, 0.35) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: nySheen 7s ease-in-out infinite;
+}
+
+html.dark .ny-divider {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(235, 205, 135, 0.24) 25%,
+    rgba(255, 236, 184, 0.5) 50%,
+    rgba(235, 205, 135, 0.24) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+}
+
+.ny-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border, #dee2e6);
+  background: transparent;
+  color: var(--muted-foreground, #6c757d);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.ny-pill:hover {
+  color: var(--foreground, #212529);
+  border-color: var(--foreground, #6c757d);
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.ny-pill:active {
+  transform: scale(0.98);
+}
+
+html.dark .ny-pill {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(241, 245, 249, 0.72);
+}
+
+html.dark .ny-pill:hover {
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ny-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.ny-ticket-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 430px);
+  z-index: 9999;
+  cursor: pointer;
+  animation: nyTicketPop 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ny-ticket {
+  display: flex;
+  align-items: stretch;
+  border-radius: 6px;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  background: var(--bs-body-bg, #ffffff);
+  color: var(--bs-body-color, #212529);
+  box-shadow: var(
+    --app-card-shadow,
+    0 12px 30px rgba(0, 0, 0, 0.18),
+    0 4px 12px rgba(0, 0, 0, 0.12)
+  );
+  overflow: hidden;
+}
+
+html.dark .ny-ticket {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #1b2230;
+  color: #f8fafc;
+}
+
+.ny-ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 78px;
+  padding: 0.9rem 0.65rem;
+  background: #198754;
+  color: #ffffff;
+  border-right: 1.5px dashed rgba(255, 255, 255, 0.45);
+}
+
+html.dark .ny-ticket-stub {
+  background: #166534;
+  color: #f0fdf4;
+  border-right-color: rgba(240, 253, 244, 0.32);
+}
+
+.ny-ticket-stub::before,
+.ny-ticket-stub::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bs-body-bg, #ffffff);
+}
+
+html.dark .ny-ticket-stub::before,
+html.dark .ny-ticket-stub::after {
+  background: #1b2230;
+}
+
+.ny-ticket-stub::before {
+  top: -6px;
+}
+
+.ny-ticket-stub::after {
+  bottom: -6px;
+}
+
+.ny-ticket-no {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.ny-ticket-year {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.ny-ticket-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 1.1rem 0.75rem;
+}
+
+.ny-ticket-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #198754;
+}
+
+html.dark .ny-ticket-kicker {
+  color: #4ade80;
+}
+
+.ny-ticket-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.ny-ticket-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+html.dark .ny-ticket-sub {
+  color: rgba(226, 232, 240, 0.74);
+}
+
+.ny-ticket-timer {
+  margin-top: 0.6rem;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: rgba(25, 135, 84, 0.16);
+  overflow: hidden;
+}
+
+.ny-ticket-timer-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: #198754;
+  animation: nyTicketDrain 4.2s linear forwards;
+}
+
+html.dark .ny-ticket-timer-bar {
+  background: #4ade80;
+}
+
+@keyframes nySheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.6;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+}
+
+@keyframes nyTicketPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.94);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -54%) scale(0.98);
+  }
+}
+
+@keyframes nyTicketDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-divider,
+  .ny-ticket-toast,
+  .ny-ticket-timer-bar {
+    animation: none;
+  }
+  .ny-pill {
+    transition: none;
+  }
+}
