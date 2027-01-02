@@ -172,6 +172,19 @@ export default {
         upload_failed: "Failed to process profile photo.",
       },
     },
+    header: {
+      change_button: "Change header image",
+      upload_button: "Add header",
+      remove_button: "Remove header",
+      upload_hint: "Recommended 3:1 wide image (1500×500)",
+      toasts: {
+        successful_update: "Profile header updated.",
+        successful_remove: "Profile header removed.",
+      },
+      errors: {
+        upload_failed: "Failed to process header image.",
+      },
+    },
     security: {
       change_email: "Change email",
       change_password: "Change password",

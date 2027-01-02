@@ -19,6 +19,7 @@ import ErrorView from "../../components/ErrorView";
 import { useAuthContext } from "../../store";
 import { useUser } from "../../services/user";
 import AvatarUpload from "../../components/AvatarUpload";
+import ProfileHeaderUpload from "../../components/ProfileHeaderUpload";
 import {
   validateProfileName,
   validateUsername,
@@ -31,7 +32,9 @@ const UpdateProfile = () => {
   const {
     authenticateUser,
     profileImage: contextProfileImage,
+    profileHeader: contextProfileHeader,
     updateProfileImage,
+    updateProfileHeader,
   } = useUser();
 
   const {
@@ -68,6 +71,11 @@ const UpdateProfile = () => {
     contextProfileImage
   );
   const [isImageDirty, setIsImageDirty] = useState(false);
+
+  const [selectedHeader, setSelectedHeader] = useState<string | null>(
+    contextProfileHeader
+  );
+  const [isHeaderDirty, setIsHeaderDirty] = useState(false);
 
   const onInputChange = (value: string, field: InputFields) => {
     setErrors((prev) => ({
@@ -119,6 +127,7 @@ const UpdateProfile = () => {
       name: inputFields.name.trim(),
       username: inputFields.username.trim(),
       ...(isImageDirty ? { profileImage: selectedImage } : {}),
+      ...(isHeaderDirty ? { profileHeader: selectedHeader } : {}),
     });
   };
 
@@ -137,6 +146,10 @@ const UpdateProfile = () => {
         setSelectedImage(verifiedData.user.profileImage ?? null);
       }
 
+      if (!isHeaderDirty) {
+        setSelectedHeader(verifiedData.user.profileHeader ?? null);
+      }
+
       authenticateUser(verifiedData.user);
     }
   }, [verifiedData, verifyTokenError, verifyTokenLoading]);
@@ -153,6 +166,9 @@ const UpdateProfile = () => {
       if (isImageDirty) {
         updateProfileImage(selectedImage);
       }
+      if (isHeaderDirty) {
+        updateProfileHeader(selectedHeader);
+      }
       openToast(
         t("edit_profile.toasts.successful_profile_update.label"),
         "success"
@@ -166,17 +182,31 @@ const UpdateProfile = () => {
   return (
     <PageWrapper isLoading={verifyTokenLoading}>
       <Card padding="lg">
-        <div className="d-flex justify-content-center mb-3">
-          <AvatarUpload
+        <div className="border rounded-3 overflow-hidden bg-light-subtle mb-3">
+          <ProfileHeaderUpload
             autoUpload={false}
-            src={selectedImage}
-            name={inputFields.name || verifiedData?.user.email || ""}
+            compact
+            src={selectedHeader}
             disabled={patchProfileLoading}
-            onSelectImage={(nextImage) => {
-              setSelectedImage(nextImage);
-              setIsImageDirty(true);
+            onSelectImage={(nextHeader) => {
+              setSelectedHeader(nextHeader);
+              setIsHeaderDirty(true);
             }}
           />
+          <div className="d-flex flex-column align-items-center pb-3 px-3">
+            <div className="genre-profile-hero-avatar is-compact">
+              <AvatarUpload
+                autoUpload={false}
+                src={selectedImage}
+                name={inputFields.name || verifiedData?.user.email || ""}
+                disabled={patchProfileLoading}
+                onSelectImage={(nextImage) => {
+                  setSelectedImage(nextImage);
+                  setIsImageDirty(true);
+                }}
+              />
+            </div>
+          </div>
         </div>
         <InputText
           label={t("edit_profile.inputs.name.label")}

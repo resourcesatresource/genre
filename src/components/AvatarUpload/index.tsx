@@ -17,6 +17,7 @@ interface AvatarUploadProps {
   size?: "sm" | "md" | "lg" | number;
   autoUpload?: boolean;
   allowRemove?: boolean;
+  showHint?: boolean;
   disabled?: boolean;
   onSelectImage?: (base64: string | null) => void;
   onUploadSuccess?: (nextImage: string | null) => void;
@@ -28,6 +29,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
   size = "lg",
   autoUpload = true,
   allowRemove = true,
+  showHint = true,
   disabled = false,
   onSelectImage,
   onUploadSuccess,
@@ -166,9 +168,11 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
         disabled={isBusy}
       />
 
-      <small className="text-muted text-center">
-        {t("profile.avatar.upload_hint")}
-      </small>
+      {showHint && (
+        <small className="text-muted text-center">
+          {t("profile.avatar.upload_hint")}
+        </small>
+      )}
 
       {allowRemove && preview && (
         <Button

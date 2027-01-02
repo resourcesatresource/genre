@@ -15,33 +15,56 @@ import { POST_AUTH_VERIFY_TOKEN } from "../../constants/api-endpoints";
 import { UserContext } from "../../services/user";
 
 const PROFILE_IMAGE_STORAGE_KEY = "genre-profile-image";
+const PROFILE_HEADER_STORAGE_KEY = "genre-profile-header";
 
-const readCachedProfileImage = (userId) => {
+const readCachedImage = (storageKey, fieldKey, userId) => {
   if (!userId) return null;
   try {
-    const raw = localStorage.getItem(PROFILE_IMAGE_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed?.userId === userId ? (parsed.profileImage ?? null) : null;
+    return parsed?.userId === userId ? (parsed[fieldKey] ?? null) : null;
   } catch {
     return null;
   }
 };
 
-const writeCachedProfileImage = (userId, profileImage) => {
+const writeCachedImage = (storageKey, fieldKey, userId, value) => {
   try {
-    if (!userId || !profileImage) {
-      localStorage.removeItem(PROFILE_IMAGE_STORAGE_KEY);
+    if (!userId || !value) {
+      localStorage.removeItem(storageKey);
       return;
     }
     localStorage.setItem(
-      PROFILE_IMAGE_STORAGE_KEY,
-      JSON.stringify({ userId, profileImage }),
+      storageKey,
+      JSON.stringify({ userId, [fieldKey]: value }),
     );
   } catch {
     // Ignore storage quota / privacy mode errors
   }
 };
+
+const readCachedProfileImage = (userId) =>
+  readCachedImage(PROFILE_IMAGE_STORAGE_KEY, "profileImage", userId);
+
+const writeCachedProfileImage = (userId, profileImage) =>
+  writeCachedImage(
+    PROFILE_IMAGE_STORAGE_KEY,
+    "profileImage",
+    userId,
+    profileImage,
+  );
+
+const readCachedProfileHeader = (userId) =>
+  readCachedImage(PROFILE_HEADER_STORAGE_KEY, "profileHeader", userId);
+
+const writeCachedProfileHeader = (userId, profileHeader) =>
+  writeCachedImage(
+    PROFILE_HEADER_STORAGE_KEY,
+    "profileHeader",
+    userId,
+    profileHeader,
+  );
 
 const UserProvider = ({ children }) => {
   const [check, setCheck] = useState(null);
@@ -49,6 +72,9 @@ const UserProvider = ({ children }) => {
   const [auth, setAuth] = useState(() => readStoredAuth());
   const [profileImage, setProfileImage] = useState(() =>
     readCachedProfileImage(auth?._id),
+  );
+  const [profileHeader, setProfileHeader] = useState(() =>
+    readCachedProfileHeader(auth?._id),
   );
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [verifiedAccess, setVerifiedAccess] = useState(null);
@@ -66,6 +92,15 @@ const UserProvider = ({ children }) => {
       const normalized = nextImage ?? null;
       setProfileImage(normalized);
       writeCachedProfileImage(targetUserId, normalized);
+    },
+    [userId],
+  );
+
+  const updateProfileHeader = useCallback(
+    (nextHeader, targetUserId = userId) => {
+      const normalized = nextHeader ?? null;
+      setProfileHeader(normalized);
+      writeCachedProfileHeader(targetUserId, normalized);
     },
     [userId],
   );
@@ -100,8 +135,17 @@ const UserProvider = ({ children }) => {
           userData?._id ?? userId,
         );
       }
+
+      if (
+        Object.prototype.hasOwnProperty.call(userData ?? {}, "profileHeader")
+      ) {
+        updateProfileHeader(
+          userData.profileHeader ?? null,
+          userData?._id ?? userId,
+        );
+      }
     },
-    [updateProfileImage, userId],
+    [updateProfileImage, updateProfileHeader, userId],
   );
 
   const logout = useCallback(() => {
@@ -110,12 +154,15 @@ const UserProvider = ({ children }) => {
     clearStoredAuth();
     setAuth(null);
     setProfileImage(null);
+    setProfileHeader(null);
     writeCachedProfileImage(null, null);
+    writeCachedProfileHeader(null, null);
   }, []);
 
   const refreshProfile = useCallback(async () => {
     if (!token) {
       setProfileImage(null);
+      setProfileHeader(null);
       return;
     }
 
@@ -180,6 +227,7 @@ const UserProvider = ({ children }) => {
         setAuth(nextAuth);
         if (!nextAuth?.token) {
           setProfileImage(null);
+          setProfileHeader(null);
         }
       }
     };
@@ -191,12 +239,17 @@ const UserProvider = ({ children }) => {
   useEffect(() => {
     if (!token) {
       setProfileImage(null);
+      setProfileHeader(null);
       return;
     }
 
-    const cached = readCachedProfileImage(userId);
-    if (cached) {
-      setProfileImage(cached);
+    const cachedImage = readCachedProfileImage(userId);
+    if (cachedImage) {
+      setProfileImage(cachedImage);
+    }
+    const cachedHeader = readCachedProfileHeader(userId);
+    if (cachedHeader) {
+      setProfileHeader(cachedHeader);
     }
     refreshProfile();
   }, [token, userId, refreshProfile]);
@@ -222,9 +275,11 @@ const UserProvider = ({ children }) => {
       authenticateUser,
       logout,
       profileImage,
+      profileHeader,
       isProfileLoading,
       refreshProfile,
       updateProfileImage,
+      updateProfileHeader,
     }),
     [
       auth,
@@ -232,9 +287,11 @@ const UserProvider = ({ children }) => {
       authenticateUser,
       logout,
       profileImage,
+      profileHeader,
       isProfileLoading,
       refreshProfile,
       updateProfileImage,
+      updateProfileHeader,
     ],
   );
 

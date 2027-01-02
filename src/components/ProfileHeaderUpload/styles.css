@@ -1,0 +1,99 @@
+.genre-profile-header {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  min-height: 120px;
+  max-height: 220px;
+  overflow: hidden;
+  background-color: var(--bs-tertiary-bg);
+}
+
+.genre-profile-header.is-compact {
+  min-height: 96px;
+  max-height: 150px;
+}
+
+.genre-profile-header-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.genre-profile-header-fallback {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(
+      circle at top left,
+      var(--bs-primary-bg-subtle) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      var(--bs-info-bg-subtle) 0%,
+      transparent 65%
+    ),
+    var(--bs-secondary-bg);
+}
+
+.genre-profile-header-actions {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.genre-profile-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out, opacity 0.15s ease-in-out;
+}
+
+.genre-profile-header-btn:hover,
+.genre-profile-header-btn:focus-visible {
+  background-color: rgba(15, 23, 42, 0.82);
+}
+
+.genre-profile-header-btn-danger:hover,
+.genre-profile-header-btn-danger:focus-visible {
+  background-color: rgba(220, 53, 69, 0.88);
+}
+
+.genre-profile-header-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.genre-profile-hero-avatar {
+  position: relative;
+  z-index: 1;
+  margin-top: -52px;
+  display: inline-flex;
+  border-radius: 50%;
+}
+
+.genre-profile-hero-avatar .genre-avatar-upload-trigger {
+  border: 4px solid var(--bs-body-bg);
+  background-color: var(--bs-body-bg);
+}
+
+.genre-profile-hero-avatar.is-compact {
+  margin-top: -44px;
+}
